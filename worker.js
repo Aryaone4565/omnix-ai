@@ -574,7 +574,7 @@ function normalizeMessages(body, fallbackMessage) {
   return contents;
 }
 
-async function callGemini(systemInstruction, contents, apiKey, cloudflareAI, skipGemini = false) {
+async function callGemini(systemInstruction, contents, apiKey, cloudflareAI, skipGemini = false, thinkingLevel = "low") {
   const models = skipGemini ? [] : [MODEL, FALLBACK_MODEL];
   let lastStatus = skipGemini ? 429 : 502;
   let lastError = skipGemini ? "Daily Gemini safety cap reached; routing to Cloudflare Workers AI." : "Unknown Gemini API error.";
@@ -599,7 +599,7 @@ async function callGemini(systemInstruction, contents, apiKey, cloudflareAI, ski
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemInstruction }] },
             contents,
-            generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: model === MODEL ? "high" : "medium" } }
+            generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: model === MODEL ? thinkingLevel : "medium" } }
           }),
           signal: AbortSignal.timeout(model === MODEL ? 25_000 : (lastStatus === 429 ? 8_000 : 12_000))
         });
@@ -861,7 +861,8 @@ export default {
         }
       }
 
-      const result = await callGemini(systemInstruction, contents, env.GEMINI_API_KEY, env.AI, !quota.geminiAllowed);
+      const useHighThinking = message.length > 500 || /\b(analy[sz]e|compare|evaluate|derive|prove|step[- ]by[- ]step|multi[- ]step|in depth|deep research|complex)\b/i.test(message);
+      const result = await callGemini(systemInstruction, contents, env.GEMINI_API_KEY, env.AI, !quota.geminiAllowed, useHighThinking ? "high" : "low");
       if (!result.ok) {
         return json({
           error: result.message,
