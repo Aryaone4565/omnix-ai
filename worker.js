@@ -721,7 +721,9 @@ export default {
     }
 
     // CORS is a browser restriction, not authentication; clients can spoof Origin.
-    if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403);
+    if (origin !== ALLOWED_ORIGIN && url.pathname !== "/internal/messages/triage") {
+      return json({ error: "Origin not allowed." }, 403);
+    }
 
     // Private bridge-to-brain endpoint. Configure OMNIX_BRIDGE_SECRET as a Worker secret.
     if (url.pathname === "/internal/messages/triage") {
