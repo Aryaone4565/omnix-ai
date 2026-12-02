@@ -50,3 +50,20 @@ curl -X POST http://127.0.0.1:8788/prototype/triage \\
 ```
 
 Unknown or sensitive messages should return `decision: "review"`. Only the existing explicit low-risk templates can return `auto_reply_allowed`; this prototype still never sends a reply.
+
+## Optional OMNIX Brain connection
+
+The bridge can forward a test message to the authenticated internal triage endpoint.
+This remains simulation-only: OMNIX Brain returns a policy decision and never sends
+or stores messages.
+
+1. In the Cloudflare dashboard for the `omnix-brain` Worker, add a secret named
+   `OMNIX_BRIDGE_SECRET` with a unique random value of at least 32 characters.
+2. On the machine running this bridge, set `OMNIX_BRAIN_URL` to
+   `https://omnix-brain.aryaone4565.workers.dev`.
+3. Set `OMNIX_BRAIN_SECRET` to the exact same secret value.
+4. Keep `OMNIX_BRIDGE_TOKEN` as a separate local API token.
+5. Restart the bridge and test `POST /prototype/triage` again.
+
+Do not commit secrets, put them in frontend code, or paste them into chat. If the
+Cloudflare secret is not configured, the bridge stays in local-simulation mode.
