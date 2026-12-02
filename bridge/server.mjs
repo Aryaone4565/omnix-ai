@@ -5,6 +5,8 @@ import { triageIncomingMessage } from "../message-engine.js";
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.PORT || 8788);
 const TOKEN = process.env.OMNIX_BRIDGE_TOKEN || "";
+const BRAIN_URL = (process.env.OMNIX_BRAIN_URL || "").replace(/\/$/, "");
+const BRAIN_SECRET = process.env.OMNIX_BRAIN_SECRET || "";
 
 function send(res, status, data) {
   const body = JSON.stringify(data);
@@ -62,9 +64,28 @@ const server = createServer(async (req, res) => {
         text: body.text,
         platform: "whatsapp-prototype"
       });
-      // Deliberately do not log, persist, forward, or send the supplied message.
+      if (BRAIN_URL && BRAIN_SECRET) {
+        const upstream = await fetch(BRAIN_URL + "/internal/messages/triage", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + BRAIN_SECRET,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ text: body.text, platform: "whatsapp-prototype" }),
+          signal: AbortSignal.timeout(8000)
+        });
+        const data = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) return send(res, 502, { error: "OMNIX Brain rejected the bridge request.", upstreamStatus: upstream.status });
+        return send(res, 200, {
+          mode: "brain-connected-test",
+          whatsappConnected: false,
+          messageStored: false,
+          messageSent: false,
+          ...data
+        });
+      }
       return send(res, 200, {
-        mode: "simulation",
+        mode: "local-simulation",
         whatsappConnected: false,
         messageStored: false,
         messageSent: false,
