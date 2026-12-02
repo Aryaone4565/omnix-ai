@@ -723,6 +723,34 @@ export default {
     // CORS is a browser restriction, not authentication; clients can spoof Origin.
     if (origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed." }, 403);
 
+    // Private bridge-to-brain endpoint. Configure OMNIX_BRIDGE_SECRET as a Worker secret.
+    if (url.pathname === "/internal/messages/triage") {
+      const supplied = request.headers.get("Authorization") || "";
+      const expected = env.OMNIX_BRIDGE_SECRET || "";
+      const enc = new TextEncoder();
+      const a = enc.encode(supplied);
+      const b = enc.encode("Bearer " + expected);
+      const hash = async value => new Uint8Array(await crypto.subtle.digest("SHA-256", value));
+      const [ah, bh] = await Promise.all([hash(a), hash(b)]);
+      let diff = a.length ^ b.length;
+      for (let i = 0; i < ah.length; i++) diff |= ah[i] ^ bh[i];
+      if (!expected || expected.length < 32 || diff !== 0) return json({ error: "Unauthorized bridge request." }, 401);
+      if (isRateLimited("bridge:" + (request.headers.get("CF-Connecting-IP") || "unknown"))) {
+        return json({ error: "Too many bridge requests. Try again shortly." }, 429);
+      }
+      const length = Number(request.headers.get("Content-Length") || "0");
+      if (length > 8_000) return json({ error: "Message is too large for triage." }, 413);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Send valid JSON." }, 400); }
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      if (!text || text.length > 5_000) return json({ error: "Provide message text between 1 and 5,000 characters." }, 400);
+      const decision = triageIncomingMessage({
+        text,
+        platform: typeof body.platform === "string" ? body.platform : "unknown"
+      });
+      return json({ ...decision, messageStored: false, messageSent: false, bridgeAuthenticated: true });
+    }
+
     const authenticatedUser = await verifyFirebaseRequest(request);
     if (!authenticatedUser) return json({ error: "Sign in to OMNIX AI with Firebase first." }, 401);
 
