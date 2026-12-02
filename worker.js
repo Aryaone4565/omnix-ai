@@ -1,3 +1,5 @@
+import { triageIncomingMessage } from "./message-engine.js";
+
 const ALLOWED_ORIGIN = "https://aryaone4565.github.io";
 const MODEL = "gemini-3.8-flash";
 const FALLBACK_MODEL = "gemini-3.5-flash-lite";
@@ -727,6 +729,33 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     if (isRateLimited(ip)) {
       return json({ error: "Too many requests. Please wait a minute and try again." }, 429);
+    }
+
+    // Authenticated safety-triage endpoint for testing and future webhook adapters.
+    // It never sends messages; platform adapters must enforce this decision before sending.
+    if (url.pathname === "/messages/triage") {
+      const triageLength = Number(request.headers.get("Content-Length") || "0");
+      if (triageLength > 8_000) return json({ error: "Message is too large for triage." }, 413);
+      let triageBody;
+      try {
+        triageBody = await request.json();
+      } catch {
+        return json({ error: "Send valid JSON." }, 400);
+      }
+      const text = typeof triageBody.text === "string" ? triageBody.text.trim() : "";
+      if (!text || text.length > 5_000) {
+        return json({ error: "Provide message text between 1 and 5,000 characters." }, 400);
+      }
+      const decision = triageIncomingMessage({
+        text,
+        platform: typeof triageBody.platform === "string" ? triageBody.platform : "unknown"
+      });
+      return json({
+        ...decision,
+        ownerUserId: authenticatedUser.uid,
+        messageStored: false,
+        messageSent: false
+      });
     }
 
     const contentLength = Number(request.headers.get("Content-Length") || "0");
