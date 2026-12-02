@@ -1,0 +1,13 @@
+{
+  "name": "omnix-whatsapp-bridge-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-only, test-mode scaffold for the OMNIX messaging bridge.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
