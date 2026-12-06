@@ -260,13 +260,42 @@ body.authenticated footer { display:block; }
 #signOutBtn[hidden] { display:none; }
 @media(max-width:520px) { .auth-card { padding:24px 18px; } .auth-buttons button { font-size:12px; } }
 
+
+/* Multi-provider AI settings */
+#aiSettingsPanel[hidden] { display:none !important; }
+#aiSettingsPanel { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(2,4,10,.78); backdrop-filter:blur(12px); }
+.ai-settings-card { width:min(100%,430px); padding:22px; border:1px solid rgba(157,170,205,.22); border-radius:22px; background:linear-gradient(145deg,#171d30,#0b1020); box-shadow:0 25px 80px #0009; }
+.ai-settings-card h2 { margin:0 0 7px; font-size:22px; }
+.ai-settings-card p { color:#9da8c2; font-size:12px; line-height:1.55; }
+.ai-settings-card label { display:block; margin:16px 0 7px; color:#cbd5e1; font-size:12px; }
+.ai-settings-card select { width:100%; padding:12px; border:1px solid #39415b; border-radius:11px; color:#fff; background:#0b1020; font:inherit; }
+.ai-settings-actions { display:flex; gap:9px; margin-top:19px; }
+.ai-settings-actions button { flex:1; padding:11px; border:1px solid #49405f; border-radius:11px; color:#fff; background:#211b36; cursor:pointer; }
+.ai-settings-actions button:first-child { background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+.ai-settings-check { display:flex !important; align-items:center; gap:9px; }
+.ai-settings-check input { width:17px; height:17px; accent-color:#8b5cf6; }
+#aiSettingsBtn { border:1px solid #343846; border-radius:10px; padding:7px 10px; color:#d7ccff; background:#151821; cursor:pointer; font-size:12px; }
+
 </style>
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="logo">OMNIX</div><a href="./connectors.html" style="font-size:12px;color:#c4b5fd;text-decoration:none;border:1px solid #343846;background:#151821;padding:8px 10px;border-radius:10px">🔌 Connectors</a> <button type="button" id="signOutBtn" hidden>Sign out</button></div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="logo">OMNIX</div><a href="./connectors.html" style="font-size:12px;color:#c4b5fd;text-decoration:none;border:1px solid #343846;background:#151821;padding:8px 10px;border-radius:10px">🔌 Connectors</a> <button type="button" id="aiSettingsBtn">⚙ AI Settings</button> <button type="button" id="signOutBtn" hidden>Sign out</button></div>
   <div class="status" id="status">● CONNECTING TO AI</div>
 </header>
+<section id="aiSettingsPanel" hidden aria-label="AI provider settings">
+  <div class="ai-settings-card">
+    <h2>AI Provider Settings</h2>
+    <p>Choose automatic routing or manually select an available provider. API keys stay on the server and are never entered here.</p>
+    <label for="aiModeSelect">Provider mode</label>
+    <select id="aiModeSelect"><option value="auto">Automatic — OMNIX chooses</option><option value="manual">Manual — I choose</option></select>
+    <label for="aiProviderSelect">Preferred AI provider</label>
+    <select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option></select>
+    <label class="ai-settings-check"><input type="checkbox" id="aiFallbackToggle" checked> Allow automatic fallback if unavailable</label>
+    <div class="ai-settings-actions"><button type="button" id="aiSettingsSave">Save settings</button><button type="button" id="aiSettingsClose">Cancel</button></div>
+    <p id="aiSettingsNote">Available now: Gemini and Cloudflare Workers AI. More providers can be added after their server-side setup and eligibility are confirmed.</p>
+  </div>
+</section>
 <section id="authPanel" aria-labelledby="authHeading">
   <div class="auth-card">
     <div class="logo auth-logo">OMNIX</div>
@@ -325,6 +354,42 @@ const welcome = document.getElementById("welcome");
 const send = document.getElementById("send");
 const statusLabel = document.getElementById("status");
 const conversation = [];
+const AI_SETTINGS_KEY = "omnix_ai_provider_settings_v1";
+const defaultAISettings = { mode: "auto", provider: "gemini", fallback: true };
+function loadAISettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || "{}");
+    return {
+      mode: saved.mode === "manual" ? "manual" : "auto",
+      provider: saved.provider === "cloudflare" ? "cloudflare" : "gemini",
+      fallback: saved.fallback !== false
+    };
+  } catch { return { ...defaultAISettings }; }
+}
+let aiSettings = loadAISettings();
+const aiSettingsPanel = document.getElementById("aiSettingsPanel");
+const aiModeSelect = document.getElementById("aiModeSelect");
+const aiProviderSelect = document.getElementById("aiProviderSelect");
+const aiFallbackToggle = document.getElementById("aiFallbackToggle");
+function openAISettings() {
+  aiModeSelect.value = aiSettings.mode;
+  aiProviderSelect.value = aiSettings.provider;
+  aiFallbackToggle.checked = aiSettings.fallback;
+  aiSettingsPanel.hidden = false;
+}
+document.getElementById("aiSettingsBtn").addEventListener("click", openAISettings);
+document.getElementById("aiSettingsClose").addEventListener("click", () => { aiSettingsPanel.hidden = true; });
+document.getElementById("aiSettingsSave").addEventListener("click", () => {
+  aiSettings = {
+    mode: aiModeSelect.value === "manual" ? "manual" : "auto",
+    provider: aiProviderSelect.value === "cloudflare" ? "cloudflare" : "gemini",
+    fallback: aiFallbackToggle.checked
+  };
+  localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
+  aiSettingsPanel.hidden = true;
+  statusLabel.textContent = "● AI SETTINGS SAVED · " + (aiSettings.mode === "auto" ? "AUTO" : aiSettings.provider.toUpperCase());
+});
+aiSettingsPanel.addEventListener("click", event => { if (event.target === aiSettingsPanel) aiSettingsPanel.hidden = true; });
 // The browser no longer invents a persistent identity. The Worker derives userId from a verified Firebase ID token.
 const userId = null;
 window.OMNIX_API_URL = API_URL;
@@ -722,7 +787,7 @@ async function submitMessage() {
     const response = await window.omnixApiFetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, messages: conversation.slice(-20) }),
+      body: JSON.stringify({ userId, messages: conversation.slice(-20), aiSettings }),
       signal: AbortSignal.timeout(65000)
     });
     const data = await response.json().catch(() => ({}));
@@ -731,7 +796,7 @@ async function submitMessage() {
     renderFormattedText(pending, data.reply);
     renderSources(pending, data.sources, data.webSearchUnavailable);
     conversation.push({ role: "assistant", content: data.reply });
-    const providerLabel = String(data.model || "").startsWith("cloudflare:") ? "BACKUP AI" : "GEMINI";
+    const providerLabel = data.provider === "cloudflare" || String(data.model || "").startsWith("cloudflare:") ? "CLOUDFLARE AI" : "GEMINI";
     statusLabel.textContent = "● " + providerLabel + " ONLINE" + (data.latencyMs ? " · " + (data.latencyMs / 1000).toFixed(1) + "s" : "");
   } catch (error) {
     const errorMessage = error.message || "Unknown error";
