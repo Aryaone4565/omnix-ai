@@ -623,7 +623,7 @@ async function callCohere({key,model,systemInstruction,contents}) {
 async function callConfiguredProvider(provider, env, systemInstruction, contents) {
   if (provider === "groq") return callOpenAICompatible({
     name: "Groq", url: "https://api.groq.com/openai/v1/chat/completions",
-    key: env.GROQ_API_KEY, model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    key: env.GROQ_API_KEY, model: env.GROQ_MODEL || "openai/gpt-oss-20b",
     systemInstruction, contents
   });
   if (provider === "openrouter") {
