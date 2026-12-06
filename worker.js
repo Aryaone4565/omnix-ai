@@ -576,6 +576,106 @@ function normalizeMessages(body, fallbackMessage) {
   return contents;
 }
 
+async function callOpenAICompatible({name,url,key,model,systemInstruction,contents,headers={}}) {
+  if (!key || !model) throw new Error(name + " is not configured.");
+  const messages = [
+    { role: "system", content: systemInstruction },
+    ...contents.map(item => ({
+      role: item.role === "model" ? "assistant" : "user",
+      content: (item.parts || []).map(part => part.text || "").join("")
+    }))
+  ];
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key, ...headers },
+    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 1600 }),
+    signal: AbortSignal.timeout(22000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(name + " returned HTTP " + response.status + ": " + String(data?.error?.message || data?.message || "request failed").slice(0, 240));
+  const answer = String(data?.choices?.[0]?.message?.content || "").trim();
+  if (!answer) throw new Error(name + " returned no text.");
+  return { ok: true, answer, model: name.toLowerCase() + ":" + model, provider: name.toLowerCase() };
+}
+
+async function callCohere({key,model,systemInstruction,contents}) {
+  if (!key || !model) throw new Error("Cohere is not configured.");
+  const messages = [
+    { role: "system", content: systemInstruction },
+    ...contents.map(item => ({
+      role: item.role === "model" ? "assistant" : "user",
+      content: (item.parts || []).map(part => part.text || "").join("")
+    }))
+  ];
+  const response = await fetch("https://api.cohere.com/v2/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+    body: JSON.stringify({ model, messages, max_tokens: 1600 }),
+    signal: AbortSignal.timeout(22000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("Cohere returned HTTP " + response.status + ": " + String(data?.message || "request failed").slice(0, 240));
+  const answer = (data?.message?.content || []).map(item => item.text || "").join("").trim();
+  if (!answer) throw new Error("Cohere returned no text.");
+  return { ok: true, answer, model: "cohere:" + model, provider: "cohere" };
+}
+
+async function callConfiguredProvider(provider, env, systemInstruction, contents) {
+  if (provider === "groq") return callOpenAICompatible({
+    name: "Groq", url: "https://api.groq.com/openai/v1/chat/completions",
+    key: env.GROQ_API_KEY, model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+    systemInstruction, contents
+  });
+  if (provider === "openrouter") {
+    const model = env.OPENROUTER_FREE_MODEL || "";
+    if (!model.endsWith(":free")) throw new Error("OpenRouter is restricted to an explicitly configured :free model.");
+    return callOpenAICompatible({
+      name: "OpenRouter", url: "https://openrouter.ai/api/v1/chat/completions",
+      key: env.OPENROUTER_API_KEY, model, systemInstruction, contents,
+      headers: { "HTTP-Referer": "https://aryaone4565.github.io", "X-Title": "OMNIX" }
+    });
+  }
+  if (provider === "cohere") return callCohere({
+    key: env.COHERE_API_KEY, model: env.COHERE_MODEL || "command-r7b-12-2024",
+    systemInstruction, contents
+  });
+  if (provider === "nvidia") return callOpenAICompatible({
+    name: "NVIDIA NIM", url: "https://integrate.api.nvidia.com/v1/chat/completions",
+    key: env.NVIDIA_API_KEY, model: env.NVIDIA_MODEL || "meta/llama-3.1-8b-instruct",
+    systemInstruction, contents
+  });
+  throw new Error("Unknown AI provider.");
+}
+
+async function callAIProviderRouter({mode,provider,env,systemInstruction,contents,thinkingLevel,quota,allowFallback}) {
+  const candidates = mode === "manual" ? [provider] : ["gemini","groq","openrouter","cohere","nvidia","cloudflare"];
+  const errors = [];
+  for (const candidate of candidates) {
+    try {
+      if (candidate === "gemini") {
+        if (!env.GEMINI_API_KEY || !quota.geminiAllowed) throw new Error("Gemini is unavailable or its daily safety cap has been reached.");
+        const result = await callGemini(systemInstruction,contents,env.GEMINI_API_KEY, null, false, thinkingLevel, false);
+        if (!result.ok) throw new Error(result.message || "Gemini request failed.");
+        return { ...result, provider: "gemini" };
+      }
+      if (candidate === "cloudflare") {
+        if (!env.AI) throw new Error("Cloudflare Workers AI binding is unavailable.");
+        const result = await callGemini(systemInstruction,contents,"",env.AI,true,thinkingLevel,true);
+        if (!result.ok) throw new Error(result.message || result.fallbackError || "Cloudflare AI failed.");
+        return { ...result, provider: "cloudflare" };
+      }
+      const result = await callConfiguredProvider(candidate,env,systemInstruction,contents);
+      return result;
+    } catch (error) {
+      const detail = String(error?.message || error).slice(0,240);
+      errors.push(candidate + ": " + detail);
+      console.warn("OMNIX provider unavailable:", candidate, detail);
+      if (mode === "manual" && !allowFallback) break;
+    }
+  }
+  return { ok:false, status:502, message:"No configured free AI provider could answer. " + errors.join(" | ").slice(0,900), provider:"" };
+}
+
 async function callGemini(systemInstruction, contents, apiKey, cloudflareAI, skipGemini = false, thinkingLevel = "low", allowCloudflareFallback = true) {
   const models = skipGemini ? [] : [MODEL, FALLBACK_MODEL];
   let lastStatus = skipGemini ? 429 : 502;
@@ -792,7 +892,7 @@ export default {
 
     const contentLength = Number(request.headers.get("Content-Length") || "0");
     if (contentLength > 64_000) return json({ error: "Request is too large." }, 413);
-    if (!env.GEMINI_API_KEY && !env.AI) return json({ error: "No AI provider is configured. Configure Gemini or the Cloudflare Workers AI binding." }, 500);
+    if (!env.GEMINI_API_KEY && !env.AI && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.COHERE_API_KEY && !env.NVIDIA_API_KEY) return json({ error: "No AI provider is configured. Add an eligible provider secret or the Cloudflare Workers AI binding." }, 500);
     if (!env.OMNIX_DB) return json({ error: "Persistent memory database is not configured. Check the OMNIX_DB binding." }, 500);
 
     let body;
@@ -925,18 +1025,18 @@ export default {
       const useHighThinking = message.length > 500 || /\b(analy[sz]e|compare|evaluate|derive|prove|step[- ]by[- ]step|multi[- ]step|in depth|deep research|complex)\b/i.test(message);
       const aiSettings = body.aiSettings && typeof body.aiSettings === "object" ? body.aiSettings : {};
       const aiMode = aiSettings.mode === "manual" ? "manual" : "auto";
-      const requestedProvider = aiMode === "manual" && aiSettings.provider === "cloudflare" ? "cloudflare" : "gemini";
-      const useCloudflareDirectly = requestedProvider === "cloudflare";
-      const allowCloudflareFallback = aiMode === "auto" || aiSettings.fallback !== false || useCloudflareDirectly;
-      const result = await callGemini(
+      const supportedProviders = ["gemini","cloudflare","groq","openrouter","cohere","nvidia"];
+      const requestedProvider = supportedProviders.includes(aiSettings.provider) ? aiSettings.provider : "gemini";
+      const result = await callAIProviderRouter({
+        mode: aiMode,
+        provider: requestedProvider,
+        env,
         systemInstruction,
         contents,
-        env.GEMINI_API_KEY,
-        env.AI,
-        !quota.geminiAllowed || useCloudflareDirectly || !env.GEMINI_API_KEY,
-        useHighThinking ? "high" : "low",
-        allowCloudflareFallback
-      );
+        thinkingLevel: useHighThinking ? "high" : "low",
+        quota,
+        allowFallback: aiSettings.fallback !== false
+      });
       if (!result.ok) {
         return json({
           error: result.message,
@@ -956,7 +1056,7 @@ export default {
       return json({
         reply: result.answer,
         model: result.model || MODEL,
-        provider: String(result.model || MODEL).startsWith("cloudflare:") ? "cloudflare" : "gemini",
+        provider: result.provider || (String(result.model || MODEL).startsWith("cloudflare:") ? "cloudflare" : "gemini"),
         aiMode,
         sources: search.sources,
         searchProvider: search.provider,
