@@ -792,7 +792,7 @@ export default {
 
     const contentLength = Number(request.headers.get("Content-Length") || "0");
     if (contentLength > 64_000) return json({ error: "Request is too large." }, 413);
-    if (!env.GEMINI_API_KEY) return json({ error: "AI engine is not configured. Add the GEMINI_API_KEY Worker secret." }, 500);
+    if (!env.GEMINI_API_KEY && !env.AI) return json({ error: "No AI provider is configured. Configure Gemini or the Cloudflare Workers AI binding." }, 500);
     if (!env.OMNIX_DB) return json({ error: "Persistent memory database is not configured. Check the OMNIX_DB binding." }, 500);
 
     let body;
@@ -933,7 +933,7 @@ export default {
         contents,
         env.GEMINI_API_KEY,
         env.AI,
-        !quota.geminiAllowed || useCloudflareDirectly,
+        !quota.geminiAllowed || useCloudflareDirectly || !env.GEMINI_API_KEY,
         useHighThinking ? "high" : "low",
         allowCloudflareFallback
       );
