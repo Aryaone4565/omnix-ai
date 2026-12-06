@@ -796,8 +796,18 @@ async function submitMessage() {
     renderFormattedText(pending, data.reply);
     renderSources(pending, data.sources, data.webSearchUnavailable);
     conversation.push({ role: "assistant", content: data.reply });
-    const providerLabel = String(data.provider || (String(data.model || "").startsWith("cloudflare:") ? "cloudflare" : "gemini")).toUpperCase().replace("NVIDIA","NVIDIA NIM");
-    statusLabel.textContent = "● " + providerLabel + " ONLINE" + (data.latencyMs ? " · " + (data.latencyMs / 1000).toFixed(1) + "s" : "");
+    // Never guess Gemini when the backend omits provider metadata.
+    const reportedProvider = String(data.provider || "").trim().toLowerCase();
+    const reportedModel = String(data.model || "").trim().toLowerCase();
+    const modelProvider = ["groq","openrouter","cohere","nvidia","cloudflare","gemini"].find(name => reportedModel.startsWith(name + ":"));
+    const actualProvider = ["gemini","cloudflare","groq","openrouter","cohere","nvidia"].includes(reportedProvider)
+      ? reportedProvider
+      : modelProvider;
+    const providerLabel = actualProvider
+      ? actualProvider.toUpperCase().replace("NVIDIA","NVIDIA NIM")
+      : "PROVIDER UNREPORTED";
+    const fallbackLabel = data.fallbackUsed ? " · FALLBACK" : "";
+    statusLabel.textContent = "● " + providerLabel + (actualProvider ? " ONLINE" : "") + fallbackLabel + (data.latencyMs ? " · " + (data.latencyMs / 1000).toFixed(1) + "s" : "");
   } catch (error) {
     const errorMessage = error.message || "Unknown error";
     pending.textContent = "Couldn't reach OMNIX AI. Check your internet connection and try again. (" + errorMessage + ")";
