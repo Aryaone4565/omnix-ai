@@ -648,7 +648,8 @@ async function callConfiguredProvider(provider, env, systemInstruction, contents
 }
 
 async function callAIProviderRouter({mode,provider,env,systemInstruction,contents,thinkingLevel,quota,allowFallback}) {
-  const candidates = mode === "manual" ? [provider] : ["gemini","groq","openrouter","cohere","nvidia","cloudflare"];
+  const priority = ["gemini","groq","openrouter","cohere","nvidia","cloudflare"];
+  const candidates = mode === "manual" ? (allowFallback ? [provider, ...priority.filter(item => item !== provider)] : [provider]) : priority;
   const errors = [];
   for (const candidate of candidates) {
     try {
