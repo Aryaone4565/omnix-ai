@@ -276,6 +276,51 @@ body.authenticated footer { display:block; }
 .ai-settings-check input { width:17px; height:17px; accent-color:#8b5cf6; }
 #aiSettingsBtn { border:1px solid #343846; border-radius:10px; padding:7px 10px; color:#d7ccff; background:#151821; cursor:pointer; font-size:12px; }
 
+
+/* Transom-inspired OMNIX motion system: original styling, same chat functionality */
+:root { --motion-ease:cubic-bezier(.22,.8,.22,1); }
+body { overflow-x:hidden; }
+header { animation: omniHeaderIn .65s var(--motion-ease) both; }
+.auth-card { animation: omniCheckIn .8s var(--motion-ease) both; }
+.welcome { transform-origin:50% 55%; animation: omniWelcomeIn .9s var(--motion-ease) both; }
+.welcome .system-kicker { animation: omniFadeUp .55s .12s var(--motion-ease) both; }
+.welcome .orb { animation: omniOrbFloat 5s ease-in-out infinite, omniOrbReveal .9s .08s var(--motion-ease) both; }
+.welcome h1 { animation: omniFadeUp .65s .2s var(--motion-ease) both; }
+.welcome .subtitle { animation: omniFadeUp .65s .28s var(--motion-ease) both; }
+.welcome .suggestions { animation: omniFadeUp .7s .36s var(--motion-ease) both; }
+.dashboard-heading { animation: omniFadeUp .7s .42s var(--motion-ease) both; }
+.dashboard-card { animation: omniCardIn .65s calc(.45s + var(--card-i,0)*.08s) var(--motion-ease) both; }
+.dashboard-card:nth-child(2) { --card-i:1; }
+.message { animation: omniMessageIn .48s var(--motion-ease) both; transform-origin:bottom center; }
+.assistant { backdrop-filter:blur(12px); }
+.composer { transition:transform .28s var(--motion-ease), border-color .25s, box-shadow .25s; }
+.composer:focus-within { transform:translateY(-2px); }
+#send { transition:transform .22s var(--motion-ease),filter .22s,box-shadow .22s; }
+#send:hover { transform:translateY(-2px) rotate(-4deg); filter:brightness(1.12); }
+.suggestions button, .dashboard-card, .memory-tools button, header a, header button { transition:transform .22s var(--motion-ease),border-color .22s,background .22s,box-shadow .22s; }
+.suggestions button:hover, .dashboard-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px #0004; }
+#aiSettingsPanel { animation:omniOverlayIn .25s ease both; }
+.ai-settings-card { animation:omniPanelIn .42s var(--motion-ease) both; }
+@keyframes omniHeaderIn { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:none} }
+@keyframes omniCheckIn { from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(8px)} to{opacity:1;transform:none;filter:blur(0)} }
+@keyframes omniWelcomeIn { from{opacity:0;transform:translateY(26px) scale(.985);filter:blur(7px)} to{opacity:1;transform:none;filter:blur(0)} }
+@keyframes omniFadeUp { from{opacity:0;transform:translateY(13px)} to{opacity:1;transform:none} }
+@keyframes omniOrbReveal { from{opacity:0;transform:scale(.68)} to{opacity:1;transform:scale(1)} }
+@keyframes omniOrbFloat { 0%,100%{translate:0 0;filter:hue-rotate(0deg)} 50%{translate:0 -7px;filter:hue-rotate(12deg)} }
+@keyframes omniCardIn { from{opacity:0;transform:translateY(18px) scale(.97)} to{opacity:1;transform:none} }
+@keyframes omniMessageIn { from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)} to{opacity:1;transform:none;filter:blur(0)} }
+@keyframes omniOverlayIn { from{opacity:0} to{opacity:1} }
+@keyframes omniPanelIn { from{opacity:0;transform:translateY(18px) scale(.97)} to{opacity:1;transform:none} }
+@media (prefers-reduced-motion:reduce) {
+  header,.auth-card,.welcome,.welcome *, .dashboard-heading,.dashboard-card,.message,#aiSettingsPanel,.ai-settings-card { animation:none !important; }
+  .orb { animation:none !important; }
+}
+@media(max-width:520px) {
+  .welcome { animation-duration:.65s; }
+  .message { animation-duration:.35s; }
+  .composer:focus-within { transform:none; }
+}
+
 </style>
 </head>
 <body>
