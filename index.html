@@ -290,10 +290,10 @@ body.authenticated footer { display:block; }
     <label for="aiModeSelect">Provider mode</label>
     <select id="aiModeSelect"><option value="auto">Automatic — OMNIX chooses</option><option value="manual">Manual — I choose</option></select>
     <label for="aiProviderSelect">Preferred AI provider</label>
-    <select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option></select>
+    <select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option><option value="groq">Groq</option><option value="openrouter">OpenRouter (free models only)</option><option value="cohere">Cohere</option><option value="nvidia">NVIDIA NIM</option></select>
     <label class="ai-settings-check"><input type="checkbox" id="aiFallbackToggle" checked> Allow automatic fallback if unavailable</label>
     <div class="ai-settings-actions"><button type="button" id="aiSettingsSave">Save settings</button><button type="button" id="aiSettingsClose">Cancel</button></div>
-    <p id="aiSettingsNote">Available now: Gemini and Cloudflare Workers AI. More providers can be added after their server-side setup and eligibility are confirmed.</p>
+    <p id="aiSettingsNote">Provider access depends on server-side secrets and each service’s current free quota and eligibility. OpenRouter is restricted to model IDs ending in :free. No API keys belong in this screen.</p>
   </div>
 </section>
 <section id="authPanel" aria-labelledby="authHeading">
@@ -361,7 +361,7 @@ function loadAISettings() {
     const saved = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || "{}");
     return {
       mode: saved.mode === "manual" ? "manual" : "auto",
-      provider: saved.provider === "cloudflare" ? "cloudflare" : "gemini",
+      provider: ["gemini","cloudflare","groq","openrouter","cohere","nvidia"].includes(saved.provider) ? saved.provider : "gemini",
       fallback: saved.fallback !== false
     };
   } catch { return { ...defaultAISettings }; }
@@ -382,7 +382,7 @@ document.getElementById("aiSettingsClose").addEventListener("click", () => { aiS
 document.getElementById("aiSettingsSave").addEventListener("click", () => {
   aiSettings = {
     mode: aiModeSelect.value === "manual" ? "manual" : "auto",
-    provider: aiProviderSelect.value === "cloudflare" ? "cloudflare" : "gemini",
+    provider: ["gemini","cloudflare","groq","openrouter","cohere","nvidia"].includes(aiProviderSelect.value) ? aiProviderSelect.value : "gemini",
     fallback: aiFallbackToggle.checked
   };
   localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
@@ -796,7 +796,7 @@ async function submitMessage() {
     renderFormattedText(pending, data.reply);
     renderSources(pending, data.sources, data.webSearchUnavailable);
     conversation.push({ role: "assistant", content: data.reply });
-    const providerLabel = data.provider === "cloudflare" || String(data.model || "").startsWith("cloudflare:") ? "CLOUDFLARE AI" : "GEMINI";
+    const providerLabel = String(data.provider || (String(data.model || "").startsWith("cloudflare:") ? "cloudflare" : "gemini")).toUpperCase().replace("NVIDIA","NVIDIA NIM");
     statusLabel.textContent = "● " + providerLabel + " ONLINE" + (data.latencyMs ? " · " + (data.latencyMs / 1000).toFixed(1) + "s" : "");
   } catch (error) {
     const errorMessage = error.message || "Unknown error";
