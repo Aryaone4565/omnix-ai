@@ -16,8 +16,12 @@ function json(data, status = 200) {
     "Vary":"Origin"
   }});
 }
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+}
 function htmlPage(title, message) {
-  return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><title>${title}</title><body style="font:16px Arial;background:#0b0d13;color:#eee;padding:30px"><h2>${title}</h2><p>${message}</p><p>You can close this tab and return to OMNIX Connect.</p></body>`, {headers:{"Content-Type":"text/html;charset=utf-8","Cache-Control":"no-store"}});
+  const safeTitle=escapeHtml(title), safeMessage=escapeHtml(message);
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>${safeTitle}</title><body style="font:16px Arial;background:#fff;color:#191919;padding:30px"><h2>${safeTitle}</h2><p>${safeMessage}</p><p>You can close this tab and return to OMNIX Connect.</p></body>`, {headers:{"Content-Type":"text/html;charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"}});
 }
 function b64(bytes) { let s=""; for (const b of bytes) s+=String.fromCharCode(b); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
 function unb64(s) { s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4)s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); }
@@ -137,7 +141,7 @@ async function route(request, env) {
   }
   if(url.pathname==="/whatsapp/configure"&&request.method==="POST") {
     const b=await bodyJson(request),phoneNumberId=String(b?.phoneNumberId||"").trim(),wabaId=String(b?.businessAccountId||"").trim(),accessToken=String(b?.accessToken||"").trim();
-    if(!/^\\d{5,30}$/.test(phoneNumberId)||!/^\\d{5,30}$/.test(wabaId)||accessToken.length<30||accessToken.length>5000) return json({error:"Provide a valid WhatsApp Phone Number ID, WhatsApp Business Account ID, and access token."},400);
+    if(!/^\d{5,30}$/.test(phoneNumberId)||!/^\d{5,30}$/.test(wabaId)||accessToken.length<30||accessToken.length>5000) return json({error:"Provide a valid WhatsApp Phone Number ID, WhatsApp Business Account ID, and access token."},400);
     const existing=await env.OMNIX_DB.prepare("SELECT id FROM omnix_connector_configs WHERE owner_id=? AND connector_key='whatsapp' LIMIT 1").bind(owner).first();
     const id=existing?.id||crypto.randomUUID(),encrypted=await seal(env,{phoneNumberId,businessAccountId:wabaId,accessToken});
     if(existing) await env.OMNIX_DB.prepare("UPDATE omnix_connector_configs SET encrypted_credentials=?,status='connected',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(encrypted,id).run();
@@ -153,14 +157,14 @@ async function route(request, env) {
   if(url.pathname==="/whatsapp/send/prepare"&&request.method==="POST") {
     const c=await env.OMNIX_DB.prepare("SELECT id,encrypted_credentials,status FROM omnix_connector_configs WHERE owner_id=? AND connector_key='whatsapp' LIMIT 1").bind(owner).first();
     if(!c||c.status!=="connected"||!c.encrypted_credentials) return json({error:"Connect WhatsApp Business first."},409);
-    const b=await bodyJson(request),to=String(b?.to||"").replace(/[\\s()+-]/g,""),message=String(b?.message||"").trim();
-    if(!/^\\d{8,15}$/.test(to)||!message||message.length>4000) return json({error:"Provide a recipient phone number with country code and a message under 4,000 characters."},400);
+    const b=await bodyJson(request),to=String(b?.to||"").replace(/[\s()+-]/g,""),message=String(b?.message||"").trim();
+    if(!/^\d{8,15}$/.test(to)||!message||message.length>4000) return json({error:"Provide a recipient phone number with country code and a message under 4,000 characters."},400);
     const args={to,message},hash=await sha(JSON.stringify(args)),approvalId=crypto.randomUUID(),expires=new Date(Date.now()+3*60*1000).toISOString();
     await env.OMNIX_DB.prepare("INSERT INTO omnix_connector_approvals (id,owner_id,connector_id,tool_name,arguments_hash,arguments_preview,expires_at) VALUES (?,?,?,?,?,?,?)").bind(approvalId,owner,c.id,"whatsapp.send",hash,JSON.stringify({to,message}),expires).run();
     return json({approvalId,expiresAt:expires,preview:{to,message}});
   }
   if(url.pathname==="/whatsapp/send"&&request.method==="POST") {
-    const b=await bodyJson(request),to=String(b?.to||"").replace(/[\\s()+-]/g,""),message=String(b?.message||"").trim();
+    const b=await bodyJson(request),to=String(b?.to||"").replace(/[\s()+-]/g,""),message=String(b?.message||"").trim();
     if(!b?.approvalId||b.confirmation!=="SEND MESSAGE") return json({error:"Explicit confirmation is required."},400);
     const c=await env.OMNIX_DB.prepare("SELECT id,encrypted_credentials,status FROM omnix_connector_configs WHERE owner_id=? AND connector_key='whatsapp' LIMIT 1").bind(owner).first();
     if(!c||c.status!=="connected"||!c.encrypted_credentials) return json({error:"Connect WhatsApp Business first."},409);
@@ -192,7 +196,7 @@ async function route(request, env) {
     const c=await env.OMNIX_DB.prepare("SELECT id,encrypted_credentials,status FROM omnix_connector_configs WHERE owner_id=? AND connector_key='meta' LIMIT 1").bind(owner).first();
     if(!c||c.status!=="connected"||!c.encrypted_credentials) return json({error:"Connect Instagram/Messenger first."},409);
     const b=await bodyJson(request),platform=String(b?.platform||""),pageId=String(b?.pageId||""),recipientId=String(b?.recipientId||""),message=String(b?.message||"").trim();
-    if(!["instagram","messenger"].includes(platform)||!/^\\d{3,30}$/.test(pageId)||!/^\\d{3,40}$/.test(recipientId)||!message||message.length>2000) return json({error:"Provide platform, Page ID, recipient ID, and message."},400);
+    if(!["instagram","messenger"].includes(platform)||!/^\d{3,30}$/.test(pageId)||!/^\d{3,40}$/.test(recipientId)||!message||message.length>2000) return json({error:"Provide platform, Page ID, recipient ID, and message."},400);
     const args={platform,pageId,recipientId,message},hash=await sha(JSON.stringify(args)),approvalId=crypto.randomUUID(),expires=new Date(Date.now()+3*60*1000).toISOString();
     await env.OMNIX_DB.prepare("INSERT INTO omnix_connector_approvals (id,owner_id,connector_id,tool_name,arguments_hash,arguments_preview,expires_at) VALUES (?,?,?,?,?,?,?)").bind(approvalId,owner,c.id,"meta.send",hash,JSON.stringify({platform,pageId,recipientId,message}),expires).run();
     return json({approvalId,expiresAt:expires,preview:{platform,pageId,recipientId,message}});
