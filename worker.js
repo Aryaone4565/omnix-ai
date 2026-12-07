@@ -1038,8 +1038,7 @@ export default {
       const useHighThinking = message.length > 500 || /\b(analy[sz]e|compare|evaluate|derive|prove|step[- ]by[- ]step|multi[- ]step|in depth|deep research|complex)\b/i.test(message);
       const aiSettings = body.aiSettings && typeof body.aiSettings === "object" ? body.aiSettings : {};
       const aiMode = "manual"; // Explicit single-provider mode.
-      const supportedProviders = ["gemini","cloudflare","groq","openrouter","cohere","nvidia"];
-      const requestedProvider = supportedProviders.includes(aiSettings.provider) ? aiSettings.provider : "gemini";
+      const requestedProvider = "groq"; // OMNIX uses Groq as its sole AI provider.
       const providerIdentity = {
         gemini: "Google Gemini",
         cloudflare: "Cloudflare Workers AI",
