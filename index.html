@@ -457,10 +457,10 @@ body{display:block;padding:20px;overflow:hidden}
 .os-lower{display:grid;grid-template-columns:1.3fr .9fr;gap:12px}.os-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0f0ee;padding:10px 0;gap:10px}.os-item:last-child{border:0}.os-item b{font-size:10px}.os-item small{display:block;color:#999;font-size:9px;margin-top:3px}.os-item button{background:white;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:9px}
 .system-kicker,.orb,.suggestions,.omnix-insight-wrap,.dashboard-heading,.dashboard-tools{display:none!important}
 #messages{max-width:820px;width:100%;margin:auto}.message{border:1px solid var(--line);background:#fff;color:#222;border-radius:12px;padding:13px 15px;box-shadow:none;font-size:13px}.user{background:#f5f5f3;margin-left:12%;margin-right:0}.assistant{background:#fff}.message strong,.md-heading{color:#171717}.message code{background:#f3f3f1;border-color:#e8e8e5;color:#333}.sources-title{color:#a65e2e}.sources a{color:#526f88}
-footer{background:#fff;border-top:1px solid var(--line);padding:11px 20px}.composer{max-width:820px;background:#fff;border:1px solid #dededb;border-radius:12px;box-shadow:none;padding:6px}.composer:focus-within{border-color:#bcbcb6;box-shadow:0 0 0 3px #00000008}textarea{color:#222;font-size:13px}textarea::placeholder{color:#aaa}#send{background:#171717;color:white;border-radius:8px;box-shadow:none}.memory-tools button{background:white;color:#555;border:1px solid var(--line);border-radius:8px}.note{color:#aaa;font-size:9px}
+footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;padding:10px 20px 12px}#chat{order:2;min-height:0;flex:1;overflow-y:auto}.composer{max-width:820px;background:#fff;border:1px solid #dededb;border-radius:12px;box-shadow:none;padding:6px}.composer:focus-within{border-color:#bcbcb6;box-shadow:0 0 0 3px #00000008}textarea{color:#222;font-size:13px}textarea::placeholder{color:#aaa}#send{background:#171717;color:white;border-radius:8px;box-shadow:none}.memory-tools button{background:white;color:#555;border:1px solid var(--line);border-radius:8px}.note{color:#aaa;font-size:9px}
 #authPanel,#aiSettingsPanel{position:fixed;inset:0;z-index:50;background:#1118;display:grid;place-items:center;padding:16px}#authPanel[hidden],#aiSettingsPanel[hidden]{display:none}.auth-card,.ai-settings-card{background:white;color:#171717;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px #0002;padding:24px;width:min(430px,100%)}.auth-card p,.ai-settings-card p{color:#777;font-size:11px;line-height:1.6}.auth-card label,.ai-settings-card label{display:block;font-size:11px;margin:12px 0 6px}.auth-card input,.ai-settings-card select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fafaf9;color:#222}.auth-buttons,.ai-settings-actions{display:flex;gap:8px;margin-top:14px}.auth-buttons button,.ai-settings-actions button,#googleSignInBtn{padding:10px;border:1px solid var(--line);border-radius:8px;background:#f5f5f3;color:#222}#googleSignInBtn{width:100%;margin-top:10px}.auth-buttons button:first-child,.ai-settings-actions button:first-child{background:#171717;color:white}
 @media(max-width:950px){.os-shell{grid-template-columns:190px 1fr}.os-stats{grid-template-columns:repeat(2,1fr)}.os-row,.os-lower{grid-template-columns:1fr 1fr}}
-@media(max-width:650px){body{padding:0}.os-shell{height:100dvh;min-height:0;border:0;border-radius:0;grid-template-columns:56px minmax(0,1fr)}.os-sidebar{padding:13px 5px}.os-brand{justify-content:center;padding:0 0 17px}.os-brand-name,.os-workspace b,.os-workspace small,.os-nav-label,.os-nav .nav-text,.os-profile-text{display:none}.os-workspace{justify-content:center;padding:6px}.os-nav button{justify-content:center;padding:11px 3px}.os-nav button span:first-child{width:auto}.os-profile{justify-content:center}.os-top{height:55px;flex-basis:55px;padding:0 10px}.os-actions button:not(.primary){display:none}.os-actions button{padding:7px;font-size:9px}.os-title{font-size:14px}#chat{padding:15px 11px}.os-greeting{display:block}.os-greeting h1{font-size:19px}.os-good{display:inline-block;margin-top:9px}.os-stats{gap:7px}.os-stat{padding:11px;min-height:92px}.os-stat strong{font-size:17px}.os-row,.os-lower{grid-template-columns:1fr;gap:8px}.os-panel{padding:12px}.os-chart{height:125px}footer{padding:9px}.memory-tools{justify-content:flex-start}}
+@media(max-width:650px){body{padding:0}.os-shell{height:100dvh;min-height:0;border:0;border-radius:0;grid-template-columns:56px minmax(0,1fr)}.os-sidebar{padding:13px 5px}.os-brand{justify-content:center;padding:0 0 17px}.os-brand-name,.os-workspace b,.os-workspace small,.os-nav-label,.os-nav .nav-text,.os-profile-text{display:none}.os-workspace{justify-content:center;padding:6px}.os-nav button{justify-content:center;padding:11px 3px}.os-nav button span:first-child{width:auto}.os-profile{justify-content:center}.os-top{height:55px;flex-basis:55px;padding:0 10px}.os-actions button:not(.primary){display:none}.os-actions button{padding:7px;font-size:9px}.os-title{font-size:14px}#chat{padding:15px 11px}.os-greeting{display:block}.os-greeting h1{font-size:19px}.os-good{display:inline-block;margin-top:9px}.os-stats{gap:7px}.os-stat{padding:11px;min-height:92px}.os-stat strong{font-size:17px}.os-row,.os-lower{grid-template-columns:1fr;gap:8px}.os-panel{padding:12px}.os-chart{height:125px}footer{padding:9px;order:1}#chat{order:2}.memory-tools{justify-content:flex-start}}
 @media(max-width:360px){.os-shell{grid-template-columns:48px 1fr}.os-stat small{font-size:7px}.os-stat strong{font-size:15px}}
 
 </style>
@@ -504,7 +504,7 @@ const API_URL = "https://omnix-brain.aryaone4565.workers.dev";
 const pageTitle=document.getElementById("pageTitle");
 function setOsPage(page){
  const dash=page==="dashboard";welcome.style.display=dash?"":"none";messages.style.display=dash?"none":"block";
- document.getElementById("memoryTools").style.display=dash?"none":"flex";document.getElementById("composer").style.display=dash?"none":"flex";
+ document.getElementById("memoryTools").style.display=dash?"none":"flex";document.getElementById("composer").style.display=dash?"none":"flex";document.querySelector("footer").style.display=dash?"none":"block";
  document.querySelectorAll(".os-nav button").forEach(b=>b.classList.remove("active"));
  const active={dashboard:"navDashboard",chat:"navAsk",memory:"navMemory",settings:"navSettings"}[page];if(active)document.getElementById(active).classList.add("active");
  pageTitle.textContent={dashboard:"Dashboard",chat:"Ask OMNIX",memory:"Memory",settings:"AI settings"}[page]||"Dashboard";
@@ -547,7 +547,8 @@ function openAISettings() {
   aiFallbackToggle.checked = aiSettings.fallback;
   aiSettingsPanel.hidden = false;
 }
-document.getElementById("aiSettingsBtn").addEventListener("click", openAISettings);
+const legacyAISettingsButton = document.getElementById("aiSettingsBtn");
+if (legacyAISettingsButton) legacyAISettingsButton.addEventListener("click", openAISettings);
 document.getElementById("aiSettingsClose").addEventListener("click", () => { aiSettingsPanel.hidden = true; });
 document.getElementById("aiSettingsSave").addEventListener("click", () => {
   aiSettings = {
@@ -1002,10 +1003,12 @@ async function memoryAction(action) {
   statusLabel.textContent = "● CHECKING MEMORY";
   const pending = addMessage("Checking memory…", "assistant");
   try {
-    const response = await window.omnixApiFetch(API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId, message}) });
+    const response = await window.omnixApiFetch(API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId, messages:conversation.slice(-20), aiSettings}), signal:AbortSignal.timeout(65000) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Memory request failed.");
-    pending.textContent = data.reply;
+    if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("OMNIX returned an empty memory response.");
+    renderFormattedText(pending, data.reply);
+    renderSources(pending, data.sources, data.webSearchUnavailable);
     conversation.push({ role: "assistant", content: data.reply });
     statusLabel.textContent = "● AI ONLINE";
   } catch (error) {
@@ -1015,6 +1018,7 @@ async function memoryAction(action) {
   } finally {
     send.disabled = false;
     input.focus();
+    document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
   }
 }
 send.addEventListener("click", submitMessage);
@@ -1024,6 +1028,7 @@ input.addEventListener("keydown", function(event) {
     submitMessage();
   }
 });
+setOsPage("dashboard");
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
