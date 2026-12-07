@@ -534,14 +534,14 @@ const send = document.getElementById("send");
 const statusLabel = document.getElementById("status");
 const conversation = [];
 const AI_SETTINGS_KEY = "omnix_ai_provider_settings_v1";
-const defaultAISettings = { mode: "auto", provider: "gemini", fallback: true };
+const defaultAISettings = { mode: "manual", provider: "groq", fallback: false };
 function loadAISettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || "{}");
     return {
-      mode: saved.mode === "manual" ? "manual" : "auto",
+      mode: "manual",
       provider: ["gemini","cloudflare","groq","openrouter","cohere","nvidia"].includes(saved.provider) ? saved.provider : "gemini",
-      fallback: saved.fallback !== false
+      fallback: false
     };
   } catch { return { ...defaultAISettings }; }
 }
