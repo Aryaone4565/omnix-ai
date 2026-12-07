@@ -639,7 +639,7 @@ async function callConfiguredProvider(provider, env, systemInstruction, contents
     systemInstruction, contents
   });
   if (provider === "openrouter") {
-    const model = env.OPENROUTER_FREE_MODEL || "";
+    const model = env.OPENROUTER_FREE_MODEL || "nvidia/nemotron-3.5-lightning:free";
     if (!model.endsWith(":free")) throw new Error("OpenRouter is restricted to an explicitly configured :free model.");
     return callOpenAICompatible({
       name: "OpenRouter", url: "https://openrouter.ai/api/v1/chat/completions",
