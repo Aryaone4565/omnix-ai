@@ -438,86 +438,87 @@ footer { background:linear-gradient(180deg,rgba(8,13,25,.65),rgba(8,13,25,.97));
   .orb,.insight-bars i,.omnix-insight-wrap,.omnix-insight,.dashboard-card { animation:none !important; }
 }
 
+
+:root{color-scheme:light;--bg:#f6f6f5;--paper:#fff;--ink:#191919;--muted:#858581;--line:#e9e9e7;--orange:#d97736}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:0}
+body{display:block;padding:20px;overflow:hidden}
+.os-shell{height:calc(100dvh - 40px);min-height:560px;max-width:1600px;margin:auto;display:grid;grid-template-columns:235px minmax(0,1fr);border:1px solid #e5e5e3;border-radius:25px;overflow:hidden;background:#fff;box-shadow:0 18px 55px #00000012}
+.os-sidebar{background:#fbfbfa;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column}
+.os-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;padding:0 5px 22px}.os-mark{background:var(--orange);color:white;border-radius:8px;width:27px;height:27px;display:grid;place-items:center}
+.os-workspace{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;background:white;padding:10px;margin-bottom:17px}.os-workspace b{display:block;font-size:11px}.os-workspace small{font-size:9px;color:#999}
+.os-nav-label{font-size:9px;color:#999;font-weight:700;letter-spacing:.13em;padding:12px 9px 6px}.os-nav{display:grid;gap:3px}.os-nav button{border:0;background:transparent;border-radius:8px;text-align:left;padding:10px;color:#555;font-size:12px;cursor:pointer;display:flex;gap:10px;align-items:center}.os-nav button.active,.os-nav button:hover{background:#ececea;color:#171717;font-weight:700}.os-nav button span:first-child{width:17px;text-align:center;color:#777}
+.os-spacer{flex:1}.os-profile{display:flex;gap:9px;align-items:center;padding:10px 3px}.os-avatar{width:29px;height:29px;border-radius:50%;background:#eee;display:grid;place-items:center;font-size:11px}.os-profile b{display:block;font-size:10px}.os-profile small{font-size:9px;color:#999}
+.os-main{display:flex;flex-direction:column;min-width:0;min-height:0}.os-top{height:62px;flex:0 0 62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 23px}.os-title{font-size:16px;font-weight:750}.os-actions{display:flex;gap:8px;align-items:center}.os-actions button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:10px;color:#444;cursor:pointer}.os-actions .primary{background:#171717;color:white;border-color:#171717}
+#status{display:none!important}
+#chat{width:100%;max-width:none;flex:1;min-height:0;overflow-y:auto;padding:22px 24px;background:white}
+.welcome{max-width:none;margin:0;text-align:left;padding:0;animation:none}.os-greeting{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:10px}.os-greeting h1{font-size:22px;letter-spacing:-.04em;margin:0 0 5px}.os-greeting p{font-size:11px;color:#888;margin:0}.os-good{font-size:9px;color:#278a64;background:#f0faf4;border-radius:99px;padding:7px 10px;white-space:nowrap}
+.os-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.os-stat,.os-panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:15px;min-width:0}.os-stat small{font-size:8px;color:#92928d;font-weight:700;letter-spacing:.13em}.os-stat strong{display:block;font-size:20px;margin-top:10px;letter-spacing:-.04em}.os-stat em{font-style:normal;font-size:9px;color:#888;display:block;margin-top:4px}.os-stat em.good{color:#27956b}
+.os-row{display:grid;grid-template-columns:1.65fr .85fr;gap:12px;margin-bottom:13px}.os-panel h2{font-size:12px;margin:0 0 4px}.os-panel p{font-size:9px;color:#999;margin:0 0 13px}.os-chart{width:100%;height:155px;display:block}.os-links{display:grid;gap:14px}.os-link{display:flex;gap:9px;align-items:center}.os-link i{font-style:normal;width:27px;height:27px;border-radius:8px;background:#f5f5f3;display:grid;place-items:center;color:#666}.os-link b{display:block;font-size:10px}.os-link small{font-size:9px;color:#999}
+.os-lower{display:grid;grid-template-columns:1.3fr .9fr;gap:12px}.os-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0f0ee;padding:10px 0;gap:10px}.os-item:last-child{border:0}.os-item b{font-size:10px}.os-item small{display:block;color:#999;font-size:9px;margin-top:3px}.os-item button{background:white;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:9px}
+.system-kicker,.orb,.suggestions,.omnix-insight-wrap,.dashboard-heading,.dashboard-tools{display:none!important}
+#messages{max-width:820px;width:100%;margin:auto}.message{border:1px solid var(--line);background:#fff;color:#222;border-radius:12px;padding:13px 15px;box-shadow:none;font-size:13px}.user{background:#f5f5f3;margin-left:12%;margin-right:0}.assistant{background:#fff}.message strong,.md-heading{color:#171717}.message code{background:#f3f3f1;border-color:#e8e8e5;color:#333}.sources-title{color:#a65e2e}.sources a{color:#526f88}
+footer{background:#fff;border-top:1px solid var(--line);padding:11px 20px}.composer{max-width:820px;background:#fff;border:1px solid #dededb;border-radius:12px;box-shadow:none;padding:6px}.composer:focus-within{border-color:#bcbcb6;box-shadow:0 0 0 3px #00000008}textarea{color:#222;font-size:13px}textarea::placeholder{color:#aaa}#send{background:#171717;color:white;border-radius:8px;box-shadow:none}.memory-tools button{background:white;color:#555;border:1px solid var(--line);border-radius:8px}.note{color:#aaa;font-size:9px}
+#authPanel,#aiSettingsPanel{position:fixed;inset:0;z-index:50;background:#1118;display:grid;place-items:center;padding:16px}#authPanel[hidden],#aiSettingsPanel[hidden]{display:none}.auth-card,.ai-settings-card{background:white;color:#171717;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px #0002;padding:24px;width:min(430px,100%)}.auth-card p,.ai-settings-card p{color:#777;font-size:11px;line-height:1.6}.auth-card label,.ai-settings-card label{display:block;font-size:11px;margin:12px 0 6px}.auth-card input,.ai-settings-card select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fafaf9;color:#222}.auth-buttons,.ai-settings-actions{display:flex;gap:8px;margin-top:14px}.auth-buttons button,.ai-settings-actions button,#googleSignInBtn{padding:10px;border:1px solid var(--line);border-radius:8px;background:#f5f5f3;color:#222}#googleSignInBtn{width:100%;margin-top:10px}.auth-buttons button:first-child,.ai-settings-actions button:first-child{background:#171717;color:white}
+@media(max-width:950px){.os-shell{grid-template-columns:190px 1fr}.os-stats{grid-template-columns:repeat(2,1fr)}.os-row,.os-lower{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){body{padding:0}.os-shell{height:100dvh;min-height:0;border:0;border-radius:0;grid-template-columns:56px minmax(0,1fr)}.os-sidebar{padding:13px 5px}.os-brand{justify-content:center;padding:0 0 17px}.os-brand-name,.os-workspace b,.os-workspace small,.os-nav-label,.os-nav .nav-text,.os-profile-text{display:none}.os-workspace{justify-content:center;padding:6px}.os-nav button{justify-content:center;padding:11px 3px}.os-nav button span:first-child{width:auto}.os-profile{justify-content:center}.os-top{height:55px;flex-basis:55px;padding:0 10px}.os-actions button:not(.primary){display:none}.os-actions button{padding:7px;font-size:9px}.os-title{font-size:14px}#chat{padding:15px 11px}.os-greeting{display:block}.os-greeting h1{font-size:19px}.os-good{display:inline-block;margin-top:9px}.os-stats{gap:7px}.os-stat{padding:11px;min-height:92px}.os-stat strong{font-size:17px}.os-row,.os-lower{grid-template-columns:1fr;gap:8px}.os-panel{padding:12px}.os-chart{height:125px}footer{padding:9px}.memory-tools{justify-content:flex-start}}
+@media(max-width:360px){.os-shell{grid-template-columns:48px 1fr}.os-stat small{font-size:7px}.os-stat strong{font-size:15px}}
+
 </style>
 </head>
 <body>
-<header>
-  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="logo">OMNIX</div><a href="./connectors.html" style="font-size:12px;color:#c4b5fd;text-decoration:none;border:1px solid #343846;background:#151821;padding:8px 10px;border-radius:10px">🔌 Connectors</a> <button type="button" id="aiSettingsBtn">⚙ AI Settings</button> <button type="button" id="signOutBtn" hidden>Sign out</button></div>
-  <div class="status" id="status">● CONNECTING TO AI</div>
-</header>
-<section id="aiSettingsPanel" hidden aria-label="AI provider settings">
-  <div class="ai-settings-card">
-    <h2>AI Provider Settings</h2>
-    <p>Choose automatic routing or manually select an available provider. API keys stay on the server and are never entered here.</p>
-    <label for="aiModeSelect">Provider mode</label>
-    <select id="aiModeSelect"><option value="auto">Automatic — OMNIX chooses</option><option value="manual">Manual — I choose</option></select>
-    <label for="aiProviderSelect">Preferred AI provider</label>
-    <select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option><option value="groq">Groq</option><option value="openrouter">OpenRouter (free models only)</option><option value="cohere">Cohere</option><option value="nvidia">NVIDIA NIM</option></select>
-    <label class="ai-settings-check"><input type="checkbox" id="aiFallbackToggle" checked> Allow automatic fallback if unavailable</label>
-    <div class="ai-settings-actions"><button type="button" id="aiSettingsSave">Save settings</button><button type="button" id="aiSettingsClose">Cancel</button></div>
-    <p id="aiSettingsNote">Provider access depends on server-side secrets and each service’s current free quota and eligibility. OpenRouter is restricted to model IDs ending in :free. No API keys belong in this screen.</p>
-  </div>
-</section>
-<section id="authPanel" aria-labelledby="authHeading">
-  <div class="auth-card">
-    <div class="logo auth-logo">OMNIX</div>
-    <h1 id="authHeading">Your AI. Your space.</h1>
-    <p>Sign in to access your personal OMNIX workspace. Your saved memories will be tied to your account.</p>
-    <label for="authEmail">Email address</label>
-    <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
-    <label for="authPassword">Password</label>
-    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password">
-    <div class="auth-buttons">
-      <button type="button" id="emailSignInBtn">Sign in</button>
-      <button type="button" id="emailSignUpBtn">Create account</button>
-    </div>
-    <div class="auth-divider">OR</div>
-    <button type="button" id="googleSignInBtn">Continue with Google</button>
-    <p id="authStatus" role="status" aria-live="polite">Connecting to secure sign-in…</p>
-  </div>
-</section>
-<main id="chat">
-  <section class="welcome" id="welcome">
-    <div class="system-kicker"><span class="system-dot"></span> PERSONAL AI SYSTEM <span class="kicker-sep">/</span> OMNIX CORE</div>
-    <div class="orb"></div>
-    <h1>Your AI. Your space.</h1>
-    <p class="subtitle">Think clearly. Create freely. Get things done.<br>Welcome to your personal AI workspace.</p>
-    <div class="suggestions">
-      <button onclick="suggest('Help me learn coding')">💻 Learn coding</button>
-      <button onclick="suggest('Explain artificial intelligence')">🧠 Explore AI</button>
-      <button onclick="suggest('Help me build a website')">🌐 Build a website</button>
-      <button onclick="suggest('Give me an interesting space fact')">🚀 Explore space</button>
-    </div>
-    <div class="omnix-insight-wrap" aria-label="OMNIX system overview">
-      <div class="omnix-insight-label"><span>SYSTEM INSIGHTS</span><span>YOUR PERSONAL AI SPACE</span></div>
-      <div class="omnix-insight-grid">
-        <div class="omnix-insight"><span class="insight-glyph">✧</span><small>OMNIX CORE</small><strong>Ready for your next idea</strong><em>Your workspace for thinking, learning and creating</em><div class="insight-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="omnix-insight"><span class="insight-glyph">◌</span><small>PERSONAL MEMORY</small><strong>Context that matters</strong><em>Review your saved memories anytime</em></div>
-        <div class="omnix-insight"><span class="insight-glyph">⌁</span><small>CONNECTED WORKSPACE</small><strong>Your tools, together</strong><em>Manage connected services in one place</em></div>
-      </div>
-    </div>
-    <div class="dashboard-heading"><span>YOUR WORKSPACE</span><span>QUICK ACCESS ↘</span></div>
-    <div class="dashboard-tools">
-      <button type="button" class="dashboard-card" onclick="window.location.href='./connectors.html'">
-        <span class="dashboard-icon">⌘</span><span class="dashboard-card-title">Connectors</span><span class="dashboard-card-sub">Connected apps & services</span><span class="dashboard-arrow">↗</span>
-      </button>
-      <button type="button" class="dashboard-card" onclick="memoryAction('show')">
-        <span class="dashboard-icon">◉</span><span class="dashboard-card-title">Memory</span><span class="dashboard-card-sub">Your saved context</span><span class="dashboard-arrow">↗</span>
-      </button>
-    </div>
-  </section>
-  <div id="messages" aria-live="polite"></div>
-</main>
-<footer>
-  <div class="memory-tools" id="memoryTools"><button type="button" onclick="memoryAction('show')">🧠 My memories</button><button type="button" onclick="memoryAction('clear')">Forget memories</button></div>
-  <div class="composer" id="composer">
-    <textarea id="input" placeholder="Ask OMNIX anything..." rows="1" aria-label="Message"></textarea>
-    <button id="send" aria-label="Send message">↑</button>
-  </div>
-  <div class="note">OMNIX can make mistakes. Verify important information.</div>
-</footer>
+<div class="os-shell">
+<aside class="os-sidebar">
+<div class="os-brand"><span class="os-mark">✳</span><span class="os-brand-name">OMNIX</span></div>
+<div class="os-workspace"><span class="os-avatar">O</span><span><b>Personal workspace</b><small>AI OS · PRIVATE</small></span></div>
+<div class="os-nav-label">WORKSPACE</div><nav class="os-nav">
+<button class="active" id="navDashboard"><span>◷</span><span class="nav-text">Dashboard</span></button>
+<button id="navAsk"><span>✧</span><span class="nav-text">Ask OMNIX</span></button>
+<button id="navConnectors"><span>⌘</span><span class="nav-text">Connectors</span></button>
+<button id="navMemory"><span>▤</span><span class="nav-text">Memory</span></button>
+<button id="navSettings"><span>⚙</span><span class="nav-text">AI settings</span></button>
+</nav><div class="os-nav-label">TOOLS</div><nav class="os-nav"><button id="navNewChat"><span>＋</span><span class="nav-text">New conversation</span></button></nav>
+<div class="os-spacer"></div><div class="os-profile"><span class="os-avatar">O</span><span class="os-profile-text"><b>OMNIX user</b><small>Personal workspace</small></span></div>
+</aside>
+<div class="os-main">
+<div class="os-top"><div class="os-title" id="pageTitle">Dashboard</div><div class="os-actions"><button id="topConnectors">⌘ Connectors</button><button class="primary" id="topNewChat">＋ New chat</button><button type="button" id="signOutBtn" hidden>Sign out</button></div></div>
+<div class="status" id="status">● CONNECTING TO AI</div>
+<section id="aiSettingsPanel" hidden aria-label="AI provider settings"><div class="ai-settings-card"><h2>AI Provider Settings</h2><p>Choose automatic routing or manually select an available provider. API keys stay on the server and are never entered here.</p><label for="aiModeSelect">Provider mode</label><select id="aiModeSelect"><option value="auto">Automatic — OMNIX chooses</option><option value="manual">Manual — I choose</option></select><label for="aiProviderSelect">Preferred AI provider</label><select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option><option value="groq">Groq</option><option value="openrouter">OpenRouter (free models only)</option><option value="cohere">Cohere</option><option value="nvidia">NVIDIA NIM</option></select><label class="ai-settings-check"><input type="checkbox" id="aiFallbackToggle" checked> Allow automatic fallback if unavailable</label><div class="ai-settings-actions"><button type="button" id="aiSettingsSave">Save settings</button><button type="button" id="aiSettingsClose">Cancel</button></div><p id="aiSettingsNote">Provider access depends on server-side secrets and each service’s current free quota and eligibility. OpenRouter is restricted to model IDs ending in :free. No API keys belong in this screen.</p></div></section>
+<section id="authPanel" aria-labelledby="authHeading" hidden><div class="auth-card"><div class="logo auth-logo">OMNIX</div><h1 id="authHeading">Your AI. Your space.</h1><p>Sign in to access your personal OMNIX workspace. Your saved memories will be tied to your account.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password"><div class="auth-buttons"><button type="button" id="emailSignInBtn">Sign in</button><button type="button" id="emailSignUpBtn">Create account</button></div><div class="auth-divider">OR</div><button type="button" id="googleSignInBtn">Continue with Google</button><p id="authStatus" role="status" aria-live="polite">Connecting to secure sign-in…</p></div></section>
+<main id="chat"><section class="welcome" id="welcome">
+<div class="os-greeting"><div><h1>Welcome to your workspace</h1><p>Your personal AI system, tools and saved context in one place.</p></div><span class="os-good">● Workspace ready</span></div>
+<div class="os-stats">
+<div class="os-stat"><small>AI ASSISTANT</small><strong>OMNIX</strong><em class="good">Gemini-first · automatic routing</em></div>
+<div class="os-stat"><small>PERSONAL MEMORY</small><strong>Private</strong><em>Account-linked saved context</em></div>
+<div class="os-stat"><small>CONNECTED SERVICES</small><strong>Connectors</strong><em>Manage available integrations</em></div>
+<div class="os-stat"><small>CONVERSATION</small><strong>Ready</strong><em class="good">Start a new AI session</em></div>
+</div>
+<div class="os-row"><section class="os-panel"><h2>Workspace overview</h2><p>Your OMNIX tools at a glance</p><svg class="os-chart" viewBox="0 0 680 180" role="img" aria-label="Decorative workspace overview"><path d="M0 35H680M0 80H680M0 125H680M0 170H680" stroke="#eee" stroke-dasharray="3 5"/><path d="M0 125 C35 118 48 130 80 111 S130 123 165 96 S215 105 250 85 S300 111 335 83 S390 91 425 70 S480 85 515 61 S565 78 600 49 S650 58 680 36" fill="none" stroke="#d18a58" stroke-width="2.5" stroke-linecap="round"/><path d="M0 145 C55 139 70 151 120 137 S190 143 240 128 S320 144 370 125 S445 134 495 117 S575 132 630 108 S660 112 680 103" fill="none" stroke="#aaa" stroke-width="2" stroke-dasharray="5 5"/></svg></section>
+<section class="os-panel"><h2>Quick access</h2><p>Open a workspace feature</p><div class="os-links"><div class="os-link"><i>✧</i><span><b>Ask OMNIX</b><small>Chat with your AI assistant</small></span></div><div class="os-link"><i>⌘</i><span><b>Connectors</b><small>Manage connected services</small></span></div><div class="os-link"><i>▤</i><span><b>Memory</b><small>Review saved context</small></span></div></div></section></div>
+<div class="os-lower"><section class="os-panel"><h2>Workspace tools</h2><p>Available OMNIX features</p><div class="os-item"><span><b>AI conversation</b><small>Ask questions, learn and create with OMNIX</small></span><button onclick="document.getElementById('navAsk').click()">Open</button></div><div class="os-item"><span><b>Personal memory</b><small>View or manage saved memories</small></span><button onclick="memoryAction('show')">Open</button></div><div class="os-item"><span><b>Connectors</b><small>Connect supported apps and services</small></span><button onclick="window.location.href='./connectors.html'">Open</button></div></section>
+<section class="os-panel"><h2>System activity</h2><p>Current workspace state</p><div class="os-links"><div class="os-link"><i>●</i><span><b>OMNIX core</b><small>Ready to receive a message</small></span></div><div class="os-link"><i>▤</i><span><b>Memory tools</b><small>Available after sign-in</small></span></div><div class="os-link"><i>⌘</i><span><b>Connected services</b><small>Manage integrations from Connectors</small></span></div></div></section></div>
+</section><div id="messages" aria-live="polite"></div></main>
+<footer><div class="memory-tools" id="memoryTools"><button type="button" onclick="memoryAction('show')">▤ My memories</button><button type="button" onclick="memoryAction('clear')">Forget memories</button></div><div class="composer" id="composer"><textarea id="input" placeholder="Ask OMNIX anything..." rows="1" aria-label="Message"></textarea><button id="send" aria-label="Send message">↑</button></div><div class="note">OMNIX can make mistakes. Verify important information.</div></footer>
+</div></div>
 <script>
 const API_URL = "https://omnix-brain.aryaone4565.workers.dev";
+
+const pageTitle=document.getElementById("pageTitle");
+function setOsPage(page){
+ const dash=page==="dashboard";welcome.style.display=dash?"":"none";messages.style.display=dash?"none":"block";
+ document.getElementById("memoryTools").style.display=dash?"none":"flex";document.getElementById("composer").style.display=dash?"none":"flex";
+ document.querySelectorAll(".os-nav button").forEach(b=>b.classList.remove("active"));
+ const active={dashboard:"navDashboard",chat:"navAsk",memory:"navMemory",settings:"navSettings"}[page];if(active)document.getElementById(active).classList.add("active");
+ pageTitle.textContent={dashboard:"Dashboard",chat:"Ask OMNIX",memory:"Memory",settings:"AI settings"}[page]||"Dashboard";
+}
+document.getElementById("navDashboard").onclick=()=>setOsPage("dashboard");
+document.getElementById("navAsk").onclick=()=>setOsPage("chat");
+document.getElementById("navConnectors").onclick=()=>location.href="./connectors.html";
+document.getElementById("topConnectors").onclick=()=>location.href="./connectors.html";
+document.getElementById("navMemory").onclick=()=>{setOsPage("memory");memoryAction("show");};
+document.getElementById("navSettings").onclick=()=>{setOsPage("settings");openAISettings();};
+function startNewChat(){conversation.length=0;messages.replaceChildren();welcome.style.display="none";setOsPage("chat");}
+document.getElementById("navNewChat").onclick=startNewChat;document.getElementById("topNewChat").onclick=startNewChat;
+
 const input = document.getElementById("input");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
@@ -926,6 +927,7 @@ async function handleSocialCommand(command, pending) {
 async function submitMessage() {
   const text = input.value.trim();
   if (!text || send.disabled) return;
+  setOsPage("chat");
   welcome.style.display = "none";
   addMessage(text, "user");
   conversation.push({ role: "user", content: text });
@@ -993,6 +995,7 @@ async function submitMessage() {
 async function memoryAction(action) {
   const message = action === "show" ? "Show my saved memories" : "Forget all my saved memories";
   if (action === "clear" && !confirm("Delete all saved memories for this browser? This cannot be undone.")) return;
+  setOsPage("memory");
   welcome.style.display = "none";
   addMessage(message, "user");
   conversation.push({ role: "user", content: message });
