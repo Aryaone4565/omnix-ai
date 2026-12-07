@@ -21,7 +21,7 @@
 5. `GOOGLE_CLIENT_ID` is a public client identifier and is set in `connectors/wrangler.jsonc` and Cloudflare as a text variable.
 6. In Cloudflare → Workers & Pages → `omnix-connect` → Settings → Variables and Secrets, add `GOOGLE_CLIENT_SECRET` as a **Secret**. Never put it in GitHub, Wrangler config, screenshots, or chat.
 7. Save/deploy the Worker configuration if you edit it. Keep the existing `OMNIX_ENCRYPTION_KEY` secret unchanged.
-8. Open `https://arya4565.github.io/omnix-ai/connectors.html`, choose **Connect Gmail**, sign in to the intended Google account, and review the requested Gmail read/send permissions.
+8. Open `https://aryaone4565.github.io/omnix-ai/connectors.html`, choose **Connect Gmail**, sign in to the intended Google account, and review the requested Gmail read/send permissions.
 9. Confirm the UI shows connected, then test reading a recent message. Before sending anything, review the exact recipient, subject, and full body in the approval screen.
 
 ## Wrangler commands
