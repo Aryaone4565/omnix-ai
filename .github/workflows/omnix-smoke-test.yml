@@ -30,7 +30,7 @@ jobs:
           assert data.get("status") == "OMNIX brain is online", data
           assert data.get("creator") == "Arya Gupta", data
           assert data.get("memoryEnabled") is True, data
-          assert data.get("version") == "2026-10-14-quota-aware-fallback", data
+          assert data.get("version") == "2026-12-06-multi-provider-v1", data
           print("Health check passed:", {k: data.get(k) for k in ("status", "model", "creator", "version", "currentDate", "memoryEnabled")})
           PY
 
