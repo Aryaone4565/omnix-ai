@@ -576,7 +576,7 @@ function normalizeMessages(body, fallbackMessage) {
   return contents;
 }
 
-async function callOpenAICompatible({name,url,key,model,systemInstruction,contents,headers={}}) {
+async function callOpenAICompatible({name,url,key,model,fallbackModel="",systemInstruction,contents,headers={}}) {
   if (!key || !model) throw new Error(name + " is not configured.");
   const messages = [
     { role: "system", content: systemInstruction },
@@ -585,17 +585,29 @@ async function callOpenAICompatible({name,url,key,model,systemInstruction,conten
       content: (item.parts || []).map(part => part.text || "").join("")
     }))
   ];
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key, ...headers },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 1600 }),
-    signal: AbortSignal.timeout(22000)
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(name + " returned HTTP " + response.status + ": " + String(data?.error?.message || data?.message || "request failed").slice(0, 240));
-  const answer = String(data?.choices?.[0]?.message?.content || "").trim();
-  if (!answer) throw new Error(name + " returned no text.");
-  return { ok: true, answer, model: name.toLowerCase() + ":" + model, provider: name.toLowerCase() };
+  const models = [model];
+  if (fallbackModel && fallbackModel !== model) models.push(fallbackModel);
+  let lastError = "";
+  for (let index = 0; index < models.length; index++) {
+    const activeModel = models[index];
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key, ...headers },
+      body: JSON.stringify({ model: activeModel, messages, temperature: 0.7, max_tokens: 1600 }),
+      signal: AbortSignal.timeout(22000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      lastError = name + " returned HTTP " + response.status + ": " + String(data?.error?.message || data?.message || "request failed").slice(0, 240);
+      const toolConflict = /tool choice is none.*model called a tool|model called a tool.*tool choice is none/i.test(lastError);
+      if (index + 1 < models.length && toolConflict) continue;
+      throw new Error(lastError);
+    }
+    const answer = String(data?.choices?.[0]?.message?.content || "").trim();
+    if (!answer) throw new Error(name + " returned no text.");
+    return { ok: true, answer, model: name.toLowerCase() + ":" + activeModel, provider: name.toLowerCase(), fallback: index > 0 };
+  }
+  throw new Error(lastError || name + " request failed.");
 }
 
 async function callCohere({key,model,systemInstruction,contents}) {
@@ -624,6 +636,7 @@ async function callConfiguredProvider(provider, env, systemInstruction, contents
   if (provider === "groq") return callOpenAICompatible({
     name: "Groq", url: "https://api.groq.com/openai/v1/chat/completions",
     key: env.GROQ_API_KEY, model: env.GROQ_MODEL || "openai/gpt-oss-20b",
+    fallbackModel: "llama-3.3-70b-versatile",
     systemInstruction, contents
   });
   if (provider === "openrouter") {
