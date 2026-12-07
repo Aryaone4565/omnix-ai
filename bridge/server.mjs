@@ -30,7 +30,7 @@ async function readJson(req) {
   let raw = "";
   for await (const chunk of req) {
     raw += chunk;
-    if (Buffer.byteLength(raw) > 2048) throw new Error("Request body too large.");
+    if (Buffer.byteLength(raw) > 24_000) throw new Error("Request body too large.");
   }
   try {
     return JSON.parse(raw);
