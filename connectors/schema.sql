@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS omnix_connector_configs (
   owner_id TEXT NOT NULL,
   connector_key TEXT NOT NULL,
   display_name TEXT NOT NULL,
-  connector_type TEXT NOT NULL CHECK (connector_type IN ('remote','mcp-remote','mcp-custom','builtin')),
+  connector_type TEXT NOT NULL CHECK (connector_type IN ('remote','mcp-remote','mcp-custom','builtin','native')),
   endpoint_url TEXT,
   encrypted_credentials TEXT,
   requested_permissions TEXT NOT NULL DEFAULT '[]',
