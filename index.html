@@ -490,7 +490,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 </aside>
 <div class="os-main">
 <div class="os-top"><div class="os-title" id="pageTitle">Dashboard</div><div class="os-actions"><div class="status" id="status">● CONNECTING TO AI</div><button id="topConnectors">⌘ Connectors</button><button class="primary" id="topNewChat">＋ New chat</button><button type="button" id="signOutBtn" hidden>Sign out</button></div></div>
-<section id="aiSettingsPanel" hidden aria-label="AI provider settings"><div class="ai-settings-card"><div class="ai-settings-header"><button type="button" id="aiSettingsBack" class="ai-back">← Back</button><span>OMNIX SETTINGS</span></div><h2>AI Provider Settings</h2><p>Choose automatic routing or manually select an available provider. API keys stay on the server and are never entered here.</p><label for="aiModeSelect">Provider mode</label><select id="aiModeSelect" disabled><option value="manual" selected>Single provider — no switching</option></select><label for="aiProviderSelect">Preferred AI provider</label><select id="aiProviderSelect" disabled><option value="groq" selected>Groq · GPT-OSS 20B</option></select><label class="ai-settings-check"><input type="checkbox" id="aiFallbackToggle" disabled> Automatic provider switching disabled</label><div class="ai-settings-actions"><button type="button" id="aiSettingsSave">Save settings</button><button type="button" id="aiSettingsClose">Cancel</button></div><p id="aiSettingsNote">Provider access depends on server-side secrets and each service’s current free quota and eligibility. OpenRouter is restricted to model IDs ending in :free. No API keys belong in this screen.</p></div></section>
+<section id="aiSettingsPanel" hidden aria-label="AI provider settings"><div class="ai-settings-card"><div class="ai-settings-header"><button type="button" id="aiSettingsBack" class="ai-back">← Back</button><span>OMNIX SETTINGS</span></div><h2>AI Provider Settings</h2><p>Choose automatic routing or manually select an available provider. API keys stay on the server and are never entered here.</p><label for="aiModeSelect">Provider mode</label><select id="aiModeSelect"><option value="manual" selected>Manual — use selected provider only</option></select><label for="aiProviderSelect">Preferred AI provider</label><select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="groq">Groq · GPT-OSS 20B</option><option value="cloudflare">Cloudflare Workers AI</option><option value="openrouter">OpenRouter</option><option value="cohere">Cohere</option><option value="nvidia">NVIDIA NIM</option></select><label class="ai-settings-check"><input type="checkbox" id="aiFallbackToggle" disabled> Automatic provider switching is off</label><div class="ai-settings-actions"><button type="button" id="aiSettingsSave">Save settings</button><button type="button" id="aiSettingsClose">Cancel</button></div><p id="aiSettingsNote">Provider access depends on server-side secrets and each service’s current free quota and eligibility. OpenRouter is restricted to model IDs ending in :free. No API keys belong in this screen.</p></div></section>
 <section id="authPanel" aria-labelledby="authHeading" hidden><div class="auth-card"><div class="logo auth-logo">OMNIX</div><h1 id="authHeading">Your AI. Your space.</h1><p>Sign in to access your personal OMNIX workspace. Your saved memories will be tied to your account.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password"><div class="auth-buttons"><button type="button" id="emailSignInBtn">Sign in</button><button type="button" id="emailSignUpBtn">Create account</button></div><div class="auth-divider">OR</div><button type="button" id="googleSignInBtn">Continue with Google</button><p id="authStatus" role="status" aria-live="polite">Connecting to secure sign-in…</p></div></section>
 <main id="chat"><section class="welcome" id="welcome">
 <div class="os-greeting"><div><h1>Welcome to your workspace</h1><p>Your personal AI system, tools and saved context in one place.</p></div><span class="os-good">● Workspace ready</span></div>
@@ -534,7 +534,7 @@ const send = document.getElementById("send");
 const statusLabel = document.getElementById("status");
 const conversation = [];
 const AI_SETTINGS_KEY = "omnix_ai_provider_settings_v1";
-const defaultAISettings = { mode: "manual", provider: "groq", fallback: false };
+const defaultAISettings = { mode: "manual", provider: "gemini", fallback: false };
 function loadAISettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || "{}");
@@ -564,7 +564,7 @@ document.getElementById("aiSettingsBack").addEventListener("click", () => { aiSe
 document.getElementById("aiSettingsSave").addEventListener("click", () => {
   aiSettings = {
     mode: "manual",
-    provider: "groq",
+    provider: ["gemini","cloudflare","groq","openrouter","cohere","nvidia"].includes(aiProviderSelect.value) ? aiProviderSelect.value : "gemini",
     fallback: false
   };
   localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
