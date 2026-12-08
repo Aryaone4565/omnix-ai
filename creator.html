@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<title>OMNIX Creator Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#141821;--line:#2b3040;--muted:#9aa3b8;--purple:#9877ff;--cyan:#64dff2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#28204b 0,transparent 42%),var(--bg);color:#f4f5fa;font:14px/1.55 Inter,system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px max(16px,calc((100vw - 1100px)/2));background:#090b10eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.logo{font-weight:850;letter-spacing:.2em;font-size:19px}.logo span{color:var(--cyan);font-size:10px;letter-spacing:.12em;margin-left:8px}
+a{color:#a9caff;text-decoration:none}.back,.btn{border:1px solid var(--line);border-radius:11px;padding:9px 13px;background:#171c29;color:#e9eaf1}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}.hero{padding:15px 0 20px}.eyebrow{font-size:10px;letter-spacing:.18em;color:#b7a6ff;font-weight:800}.hero h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.05em;line-height:1.08;margin:9px 0}.hero p{color:var(--muted);max-width:700px}
+.notice{padding:13px 15px;border:1px solid #65512d;background:#211c12;color:#f5dca7;border-radius:13px;margin:12px 0 20px;font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:14px}.panel{background:linear-gradient(145deg,#171c29,#10141e);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.panel h2{font-size:17px;margin:0 0 12px}.platforms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}.platform{border:1px solid var(--line);background:#111622;color:#cbd1df;padding:9px 13px;border-radius:10px}.platform.active{background:#2a2144;border-color:#8b72d5;color:#fff}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:#c8cede}.field input,.field textarea,.field select{width:100%;background:#0b0e16;color:#f5f6fa;border:1px solid #343b4e;border-radius:10px;padding:11px;font:inherit}.field textarea{min-height:100px;resize:vertical}.field small,.muted{color:var(--muted);font-size:11px}.upload{display:block;border:1px dashed #59617a;border-radius:13px;padding:18px;text-align:center;background:#101522;color:#dce4f8}.upload input{display:block;width:100%;margin-top:9px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn.primary{background:linear-gradient(135deg,#9677ff,#6947cf);border-color:#9677ff;color:#fff;font-weight:750}.btn:disabled{opacity:.45}.status{padding:11px;border-radius:10px;background:#111b25;border:1px solid #294553;color:#a8e9f3;font-size:12px;margin-top:12px}.preview{aspect-ratio:16/9;background:#0b0f18;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:#737f99}.preview video{width:100%;height:100%;object-fit:contain}.chip{display:inline-block;border:1px solid #3b4052;border-radius:20px;padding:4px 8px;font-size:10px;color:#cbd3e5;margin:3px}.divider{height:1px;background:var(--line);margin:15px 0}.future{opacity:.68}.foot{text-align:center;color:#778097;font-size:11px;margin-top:25px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:11px 13px}main{padding:17px 12px 45px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">OMNIX <span>CREATOR STUDIO</span></div><a class="back" href="./index.html">← OMNIX</a></header>
+<main>
+<section class="hero"><div class="eyebrow">MULTI-PLATFORM PUBLISHING WORKSPACE</div><h1>Create once.<br>Publish everywhere.</h1><p>Prepare YouTube videos and Shorts today. Instagram and TikTok connectors can be added later without rebuilding the creator workflow.</p></section>
+<div class="notice"><b>Setup status: YouTube not connected.</b> This first release is a safe workspace preview. Uploading and scheduling stay disabled until the official YouTube OAuth connection is configured and tested by the account owner with parent/guardian supervision. Never paste passwords, OAuth secrets or access tokens here.</div>
+<div class="grid">
+<section class="panel">
+<h2>1 · Choose your destination</h2>
+<div class="platforms"><button class="platform active" data-format="video">▶ YouTube video</button><button class="platform" data-format="short">▯ YouTube Shorts</button><button class="platform future" disabled>◎ Instagram · Later</button><button class="platform future" disabled>♪ TikTok · Later</button></div>
+<h2>2 · Add your content</h2>
+<label class="upload">Choose a video from this device<input id="videoFile" type="file" accept="video/*"></label>
+<div class="field"><label for="topic">What's the video about?</label><input id="topic" maxlength="300" placeholder="Example: 100 days survival in Minecraft"></div>
+<div class="field"><label for="title">Title <span class="muted" id="titleCount">0 / 100</span></label><input id="title" maxlength="100" placeholder="Your video title"></div>
+<div class="field"><label for="description">Description</label><textarea id="description" maxlength="5000" placeholder="What viewers will see in this video..."></textarea></div>
+<div class="field"><label for="tags">Tags (comma separated)</label><input id="tags" maxlength="500" placeholder="minecraft, survival, gaming"></div>
+<div class="field"><label for="privacy">Upload visibility</label><select id="privacy"><option value="private">Private (recommended for testing)</option><option value="unlisted">Unlisted</option><option value="public">Public (requires explicit final approval)</option></select></div>
+<div class="field"><label for="music">Music / sound plan</label><textarea id="music" maxlength="500" placeholder="Describe the mood or choose music you have permission to use. OMNIX will not add copyrighted tracks without permission."></textarea><small>Music must be licensed for your intended use. You can also use YouTube Audio Library tracks and verify their terms.</small></div>
+<div class="actions"><button class="btn primary" id="prepare">Prepare metadata draft</button><button class="btn" id="saveDraft">Save draft on this device</button><button class="btn" id="copyDraft">Copy draft</button></div>
+<div class="status" id="message" role="status">Ready. Choose a format and add your video details.</div>
+</section>
+<aside class="panel">
+<h2>Video preview</h2><div class="preview" id="preview">No video selected</div><p class="muted" id="fileInfo">Your selected file stays in this browser preview. It is not uploaded anywhere.</p>
+<div class="divider"></div>
+<h2>Publishing checklist</h2>
+<div><span class="chip">Title</span><span class="chip">Description</span><span class="chip">Tags</span><span class="chip">Thumbnail</span><span class="chip">Rights check</span></div>
+<p class="muted">OMNIX will show a full review screen before any upload. YouTube publishing will use the official Data API and resumable uploads.</p>
+<div class="actions"><button class="btn" id="connect" disabled>Connect YouTube · Setup required</button><button class="btn primary" id="upload" disabled>Upload · Not connected</button></div>
+<p class="muted">No video is published by this preview page. A future connected upload will default to Private until you explicitly approve another visibility setting.</p>
+<div class="divider"></div><h2>Roadmap</h2><p><span class="chip">Phase 1 · YouTube videos</span><span class="chip">YouTube Shorts</span></p><p><span class="chip">Phase 2 · Instagram</span><span class="chip">TikTok</span></p>
+</aside>
+</div>
+<div class="foot">OMNIX Creator Studio · Created by Arya Gupta · Publishing requires account-owner authorization</div>
+</main>
+<script src="./creator-engine.js"></script>
+</body></html>
