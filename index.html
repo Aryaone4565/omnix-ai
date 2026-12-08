@@ -538,6 +538,35 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
  .os-stat:hover,.os-panel:hover,.composer:focus-within { transform:none; }
 }
 
+
+/* Useful workspace overview */
+.omnix-overview-grid{align-items:stretch}
+.overview-main{flex:1.55;min-width:0}
+.overview-connectors{flex:1;min-width:220px;display:flex;flex-direction:column}
+.overview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.overview-live{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #e3f1e8;border-radius:99px;background:#f4fbf6;color:#368665;font-size:8px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.overview-live i{width:6px;height:6px;border-radius:50%;background:#39b982;box-shadow:0 0 0 4px #39b98218}
+.overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.overview-metric{padding:12px;border:1px solid #eeeeeb;border-radius:11px;background:#fcfcfb;min-width:0}
+.overview-metric small{display:block;color:#92928d;font-size:8px;font-weight:800;letter-spacing:.09em}
+.overview-metric strong{display:block;margin:7px 0 3px;font-size:18px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.overview-metric span{display:block;color:#92928d;font-size:9px;line-height:1.4}
+.overview-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.overview-actions button{min-width:0;text-align:left;border:1px solid #eaeae7;background:#fff;border-radius:10px;padding:10px 9px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.overview-actions button:hover{background:#faf8f5;border-color:#d8c7b7;transform:translateY(-2px)}
+.overview-actions b,.overview-actions span{display:block}
+.overview-actions b{font-size:10px;color:#292927;white-space:nowrap}
+.overview-actions span{margin-top:5px;color:#92928d;font-size:8px}
+.connector-callout{display:flex;align-items:center;gap:11px;padding:15px 0;margin-top:8px}
+.connector-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#f6f3ef;color:#b87545;font-size:19px}
+.connector-callout b,.connector-callout small{display:block}
+.connector-callout b{font-size:12px}.connector-callout small{font-size:9px;color:#92928d;margin-top:4px;line-height:1.5}
+.overview-open{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto;padding:11px 12px;border:0;border-radius:9px;background:#191919;color:white;font-size:10px;font-weight:700;cursor:pointer}
+.overview-open:hover{background:#38332f}
+.overview-footnote{font-size:8px!important;color:#999!important;margin-top:10px!important}
+@media(max-width:900px){.overview-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.omnix-overview-grid{display:flex;flex-direction:column}.overview-metrics{gap:6px}.overview-metric{padding:9px}.overview-metric strong{font-size:15px}.overview-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -566,10 +595,29 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 <div class="os-stat"><small>CONNECTED SERVICES</small><strong>Connectors</strong><em>Manage available integrations</em></div>
 <div class="os-stat"><small>CONVERSATION</small><strong>Ready</strong><em class="good">Start a new AI session</em></div>
 </div>
-<div class="os-row"><section class="os-panel"><h2>Workspace overview</h2><p>Your OMNIX tools at a glance</p><svg class="os-chart" viewBox="0 0 680 180" role="img" aria-label="Decorative workspace overview"><path d="M0 35H680M0 80H680M0 125H680M0 170H680" stroke="#eee" stroke-dasharray="3 5"/><path d="M0 125 C35 118 48 130 80 111 S130 123 165 96 S215 105 250 85 S300 111 335 83 S390 91 425 70 S480 85 515 61 S565 78 600 49 S650 58 680 36" fill="none" stroke="#d18a58" stroke-width="2.5" stroke-linecap="round"/><path d="M0 145 C55 139 70 151 120 137 S190 143 240 128 S320 144 370 125 S445 134 495 117 S575 132 630 108 S660 112 680 103" fill="none" stroke="#aaa" stroke-width="2" stroke-dasharray="5 5"/></svg></section>
-<section class="os-panel"><h2>Quick access</h2><p>Open a workspace feature</p><div class="os-links"><div class="os-link"><i>✧</i><span><b>Ask OMNIX</b><small>Chat with your AI assistant</small></span></div><div class="os-link"><i>⌘</i><span><b>Connectors</b><small>Manage connected services</small></span></div><div class="os-link"><i>▤</i><span><b>Memory</b><small>Review saved context</small></span></div></div></section></div>
-<div class="os-lower"><section class="os-panel"><h2>Workspace tools</h2><p>Available OMNIX features</p><div class="os-item"><span><b>AI conversation</b><small>Ask questions, learn and create with OMNIX</small></span><button onclick="document.getElementById('navAsk').click()">Open</button></div><div class="os-item"><span><b>Personal memory</b><small>View or manage saved memories</small></span><button onclick="memoryAction('show')">Open</button></div><div class="os-item"><span><b>Connectors</b><small>Connect supported apps and services</small></span><button onclick="window.location.href='./connectors.html'">Open</button></div></section>
-<section class="os-panel"><h2>System activity</h2><p>Current workspace state</p><div class="os-links"><div class="os-link"><i>●</i><span><b>OMNIX core</b><small>Ready to receive a message</small></span></div><div class="os-link"><i>▤</i><span><b>Memory tools</b><small>Available after sign-in</small></span></div><div class="os-link"><i>⌘</i><span><b>Connected services</b><small>Manage integrations from Connectors</small></span></div></div></section></div>
+<div class="os-row omnix-overview-grid">
+<section class="os-panel overview-main">
+<div class="overview-heading"><div><h2>Workspace overview</h2><p>Your OMNIX control centre</p></div><span class="overview-live"><i></i> LIVE SESSION</span></div>
+<div class="overview-metrics">
+<div class="overview-metric"><small>SELECTED AI</small><strong id="overviewProvider">Gemini</strong><span>Manual provider selection</span></div>
+<div class="overview-metric"><small>ACCOUNT</small><strong id="overviewAccount">Checking…</strong><span id="overviewAccountNote">Secure sign-in status</span></div>
+<div class="overview-metric"><small>THIS SESSION</small><strong id="overviewMessages">0</strong><span>Messages in this open session</span></div>
+</div>
+<div class="overview-actions">
+<button type="button" onclick="document.getElementById('navAsk').click()"><b>✧ Ask OMNIX</b><span>Start chatting</span></button>
+<button type="button" onclick="document.getElementById('navNewChat').click()"><b>＋ New chat</b><span>Start fresh</span></button>
+<button type="button" onclick="document.getElementById('navMemory').click()"><b>▤ Memory</b><span>View saved context</span></button>
+<button type="button" onclick="document.getElementById('navSettings').click()"><b>⚙ AI settings</b><span>Choose your provider</span></button>
+</div>
+</section>
+<section class="os-panel overview-connectors">
+<div><h2>Connected services</h2><p>Manage the apps OMNIX can work with</p></div>
+<div class="connector-callout"><span class="connector-icon">⌘</span><div><b>Connectors</b><small>Review connections and available integrations</small></div></div>
+<button type="button" class="overview-open" onclick="window.location.href='./connectors.html'">Open connectors <span>→</span></button>
+<p class="overview-footnote">Connection status is shown on the Connectors page.</p>
+</section>
+</div>
+
 </section><div id="messages" aria-live="polite"></div></main>
 <footer><div class="memory-tools" id="memoryTools"><button type="button" onclick="memoryAction('show')">▤ My memories</button><button type="button" onclick="memoryAction('clear')">Forget memories</button></div><div class="composer" id="composer"><textarea id="input" placeholder="Ask OMNIX anything..." rows="1" aria-label="Message"></textarea><button id="send" aria-label="Send message">↑</button></div><div class="note">OMNIX can make mistakes. Verify important information.</div></footer>
 </div></div>
@@ -590,7 +638,7 @@ document.getElementById("navConnectors").onclick=()=>location.href="./connectors
 document.getElementById("topConnectors").onclick=()=>location.href="./connectors.html";
 document.getElementById("navMemory").onclick=()=>{setOsPage("memory");memoryAction("show");};
 document.getElementById("navSettings").onclick=()=>{pageBeforeSettings = pageTitle.textContent === "Ask OMNIX" ? "chat" : pageTitle.textContent === "Memory" ? "memory" : "dashboard";setOsPage("settings");openAISettings();};
-function startNewChat(){conversation.length=0;messages.replaceChildren();welcome.style.display="none";setOsPage("chat");}
+function startNewChat(){conversation.length=0;messages.replaceChildren();welcome.style.display="none";updateWorkspaceOverview();setOsPage("chat");}
 document.getElementById("navNewChat").onclick=startNewChat;document.getElementById("topNewChat").onclick=startNewChat;
 
 const input = document.getElementById("input");
@@ -612,6 +660,18 @@ function loadAISettings() {
   } catch { return { ...defaultAISettings }; }
 }
 let aiSettings = loadAISettings();
+function updateWorkspaceOverview(){
+ const providerNames={gemini:"Gemini",groq:"Groq",cloudflare:"Cloudflare AI",openrouter:"OpenRouter",cohere:"Cohere"};
+ const provider=document.getElementById("overviewProvider");
+ const account=document.getElementById("overviewAccount");
+ const accountNote=document.getElementById("overviewAccountNote");
+ const count=document.getElementById("overviewMessages");
+ if(provider) provider.textContent=providerNames[aiSettings.provider]||"Not selected";
+ if(account) account.textContent=window.omnixFirebaseUser?"Signed in":"Signed out";
+ if(accountNote) accountNote.textContent=window.omnixFirebaseUser?(window.omnixFirebaseUser.email||"Account authenticated"):"Sign in to use your private workspace";
+ if(count) count.textContent=String(conversation.length);
+}
+
 const aiSettingsPanel = document.getElementById("aiSettingsPanel");
 const aiModeSelect = document.getElementById("aiModeSelect");
 const aiProviderSelect = document.getElementById("aiProviderSelect");
@@ -636,7 +696,8 @@ document.getElementById("aiSettingsSave").addEventListener("click", () => {
   localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiSettings));
   aiSettingsPanel.hidden = true;
   setOsPage(pageBeforeSettings);
-  statusLabel.textContent = "● AI SETTINGS SAVED · " + (aiSettings.mode === "auto" ? "AUTO" : aiSettings.provider.toUpperCase());
+  statusLabel.textContent = "● AI SETTINGS SAVED · " + aiSettings.provider.toUpperCase();
+  updateWorkspaceOverview();
 });
 aiSettingsPanel.addEventListener("click", event => { if (event.target === aiSettingsPanel) aiSettingsPanel.hidden = true; });
 // The browser no longer invents a persistent identity. The Worker derives userId from a verified Firebase ID token.
@@ -651,7 +712,7 @@ window.omnixApiFetch = async (url, options = {}) => {
   return fetch(url, { ...options, headers });
 };
 window.omnixAppendConversation = (role, content) => {
-  if (typeof content === "string" && content.trim()) conversation.push({ role, content: content.trim() });
+  if (typeof content === "string" && content.trim()) { conversation.push({ role, content: content.trim() }); updateWorkspaceOverview(); }
 };
 
 function suggest(text) {
@@ -1107,6 +1168,8 @@ input.addEventListener("keydown", function(event) {
   }
 });
 setOsPage("dashboard");
+updateWorkspaceOverview();
+new MutationObserver(updateWorkspaceOverview).observe(messages,{childList:true});
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -1182,6 +1245,7 @@ signOutBtn.addEventListener("click", async () => {
 });
 onAuthStateChanged(auth, user => {
   window.omnixFirebaseUser = user;
+  updateWorkspaceOverview();
   document.body.classList.toggle("authenticated", Boolean(user));
   authPanel.hidden = Boolean(user);
   signOutBtn.hidden = !user;
