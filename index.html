@@ -472,6 +472,72 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 .ai-settings-card h2{font-size:20px;letter-spacing:-.03em;margin:0 0 7px}
 .ai-settings-card .ai-settings-actions button{cursor:pointer}
 
+
+/* OMNIX Motion Suite — dashboard, chat, loading and voice */
+:root { --om-motion:cubic-bezier(.2,.75,.25,1); }
+.os-shell { animation:omShellEnter .7s var(--om-motion) both; }
+.os-top { animation:omTopEnter .55s .08s var(--om-motion) both; }
+.os-sidebar { animation:omSideEnter .65s .05s var(--om-motion) both; }
+.os-greeting { animation:omFadeLift .65s .16s var(--om-motion) both; }
+.os-stat { animation:omCardEnter .62s calc(.2s + var(--om-stagger,0)*.09s) var(--om-motion) both; }
+.os-stat:nth-child(1){--om-stagger:0}.os-stat:nth-child(2){--om-stagger:1}.os-stat:nth-child(3){--om-stagger:2}.os-stat:nth-child(4){--om-stagger:3}
+.os-row > .os-panel:nth-child(1),.os-lower > .os-panel:nth-child(1){animation:omFadeLift .7s .42s var(--om-motion) both}
+.os-row > .os-panel:nth-child(2),.os-lower > .os-panel:nth-child(2){animation:omFadeLift .7s .52s var(--om-motion) both}
+.os-panel,.os-stat { transition:transform .28s var(--om-motion),box-shadow .28s,border-color .28s; }
+.os-stat:hover,.os-panel:hover { transform:translateY(-3px); box-shadow:0 14px 34px #0000000c; border-color:#d9d9d4; }
+.os-nav button { transition:background .2s,color .2s,transform .2s var(--om-motion); }
+.os-nav button:active { transform:scale(.96); }
+.os-actions button,.os-item button,#send { transition:transform .2s var(--om-motion),filter .2s,box-shadow .2s; }
+.os-actions button:active,.os-item button:active,#send:active { transform:scale(.96); }
+#status { position:relative; overflow:hidden; }
+#status:before { content:""; width:6px;height:6px; flex:0 0 6px; margin-right:7px; border-radius:50%; background:#39b982; box-shadow:0 0 0 0 #39b98266; animation:omStatusPulse 2s infinite; }
+#messages .message { animation:omMessageEnter .42s var(--om-motion) both; transform-origin:bottom left; }
+#messages .user { transform-origin:bottom right; }
+#messages .message.is-pending { position:relative; min-height:48px; }
+.om-thinking { display:inline-flex; align-items:center; gap:5px; min-height:18px; vertical-align:middle; }
+.om-thinking i { width:6px;height:6px;border-radius:50%;background:#78b9a8; animation:omThink 1s ease-in-out infinite; }
+.om-thinking i:nth-child(2){animation-delay:.14s}.om-thinking i:nth-child(3){animation-delay:.28s}
+.composer { transition:transform .25s var(--om-motion),box-shadow .25s,border-color .25s; }
+.composer:focus-within { transform:translateY(-2px); }
+#send:disabled { animation:omSendGlow 1.4s ease-in-out infinite; }
+.ai-settings-card,.auth-card { animation:omPanelEnter .38s var(--om-motion) both; }
+#aiSettingsPanel:not([hidden]) { animation:omBackdropIn .22s ease both; }
+.os-chart path:nth-of-type(2) { stroke-dasharray:1100; stroke-dashoffset:1100; animation:omChartDraw 2.1s .3s ease forwards; }
+.os-chart path:nth-of-type(3) { stroke-dasharray:1100; stroke-dashoffset:1100; animation:omChartDraw 2.5s .55s ease forwards; }
+
+/* Voice waveform: add .om-voice-visualizer and .active while recording/speaking */
+.om-voice-visualizer { display:flex; align-items:center; justify-content:center; gap:5px; min-height:54px; padding:10px 16px; border:1px solid rgba(104,180,168,.2); border-radius:16px; background:linear-gradient(135deg,#f7fbf9,#f4f7fb); }
+.om-voice-visualizer i { display:block; width:4px; height:9px; border-radius:9px; background:linear-gradient(#70c8b0,#789ce5); transform:scaleY(.55); transform-origin:center; opacity:.55; }
+.om-voice-visualizer.active i { animation:omVoiceWave .82s ease-in-out infinite alternate; opacity:1; }
+.om-voice-visualizer.active i:nth-child(4n+1){animation-delay:-.12s}
+.om-voice-visualizer.active i:nth-child(4n+2){animation-delay:-.38s}
+.om-voice-visualizer.active i:nth-child(4n+3){animation-delay:-.58s}
+.om-voice-visualizer.active i:nth-child(4n){animation-delay:-.24s}
+.om-voice-visualizer.speaking i { animation-duration:.48s; background:linear-gradient(#a68cf2,#69c9d8); }
+@keyframes omShellEnter { from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none} }
+@keyframes omTopEnter { from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none} }
+@keyframes omSideEnter { from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none} }
+@keyframes omFadeLift { from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none} }
+@keyframes omCardEnter { from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none} }
+@keyframes omMessageEnter { from{opacity:0;transform:translateY(11px) scale(.99);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)} }
+@keyframes omPanelEnter { from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none} }
+@keyframes omBackdropIn { from{opacity:0}to{opacity:1} }
+@keyframes omStatusPulse { 0%{box-shadow:0 0 0 0 #39b98266}70%{box-shadow:0 0 0 7px #39b98200}100%{box-shadow:0 0 0 0 #39b98200} }
+@keyframes omThink { 0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1} }
+@keyframes omSendGlow { 0%,100%{box-shadow:0 0 0 0 #70bda544}50%{box-shadow:0 0 0 5px #70bda500} }
+@keyframes omChartDraw { to{stroke-dashoffset:0} }
+@keyframes omVoiceWave { from{transform:scaleY(.45)}to{transform:scaleY(2.6)} }
+@media(max-width:650px) {
+ .os-shell { animation-duration:.45s; }
+ .os-stat:hover,.os-panel:hover { transform:none; }
+ #messages .message { animation-duration:.3s; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .os-shell,.os-top,.os-sidebar,.os-greeting,.os-stat,.os-panel,#messages .message,.ai-settings-card,.auth-card,#aiSettingsPanel,.os-chart path,.om-voice-visualizer i,#status:before,.om-thinking i { animation:none !important; }
+ .os-stat,.os-panel,.os-nav button,.os-actions button,#send,.composer { transition:none !important; }
+ .os-stat:hover,.os-panel:hover,.composer:focus-within { transform:none; }
+}
+
 </style>
 </head>
 <body>
