@@ -1,54 +1,70 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b10">
-<title>OMNIX Creator Studio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070910">
+<title>OMNIX · Creator Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#141821;--line:#2b3040;--muted:#9aa3b8;--purple:#9877ff;--cyan:#64dff2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#28204b 0,transparent 42%),var(--bg);color:#f4f5fa;font:14px/1.55 Inter,system-ui,Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px max(16px,calc((100vw - 1100px)/2));background:#090b10eF;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
-.logo{font-weight:850;letter-spacing:.2em;font-size:19px}.logo span{color:var(--cyan);font-size:10px;letter-spacing:.12em;margin-left:8px}
-a{color:#a9caff;text-decoration:none}.back,.btn{border:1px solid var(--line);border-radius:11px;padding:9px 13px;background:#171c29;color:#e9eaf1}
-main{max-width:1100px;margin:auto;padding:24px 16px 60px}.hero{padding:15px 0 20px}.eyebrow{font-size:10px;letter-spacing:.18em;color:#b7a6ff;font-weight:800}.hero h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.05em;line-height:1.08;margin:9px 0}.hero p{color:var(--muted);max-width:700px}
-.notice{padding:13px 15px;border:1px solid #65512d;background:#211c12;color:#f5dca7;border-radius:13px;margin:12px 0 20px;font-size:12px}
-.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:14px}.panel{background:linear-gradient(145deg,#171c29,#10141e);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.panel h2{font-size:17px;margin:0 0 12px}.platforms{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}.platform{border:1px solid var(--line);background:#111622;color:#cbd1df;padding:9px 13px;border-radius:10px}.platform.active{background:#2a2144;border-color:#8b72d5;color:#fff}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:#c8cede}.field input,.field textarea,.field select{width:100%;background:#0b0e16;color:#f5f6fa;border:1px solid #343b4e;border-radius:10px;padding:11px;font:inherit}.field textarea{min-height:100px;resize:vertical}.field small,.muted{color:var(--muted);font-size:11px}.upload{display:block;border:1px dashed #59617a;border-radius:13px;padding:18px;text-align:center;background:#101522;color:#dce4f8}.upload input{display:block;width:100%;margin-top:9px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn.primary{background:linear-gradient(135deg,#9677ff,#6947cf);border-color:#9677ff;color:#fff;font-weight:750}.btn:disabled{opacity:.45}.status{padding:11px;border-radius:10px;background:#111b25;border:1px solid #294553;color:#a8e9f3;font-size:12px;margin-top:12px}.preview{aspect-ratio:16/9;background:#0b0f18;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:#737f99}.preview video{width:100%;height:100%;object-fit:contain}.chip{display:inline-block;border:1px solid #3b4052;border-radius:20px;padding:4px 8px;font-size:10px;color:#cbd3e5;margin:3px}.divider{height:1px;background:var(--line);margin:15px 0}.future{opacity:.68}.foot{text-align:center;color:#778097;font-size:11px;margin-top:25px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:11px 13px}main{padding:17px 12px 45px}.panel{padding:14px}}
+:root{color-scheme:dark;--bg0:#070910;--bg1:#0c1020;--surface:#111727;--surface2:#171e31;--line:rgba(157,170,205,.16);--violet:#9a7bff;--cyan:#6ee7f9;--muted:#9aa6bd;--text:#f4f6ff}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg0)}
+body{margin:0;min-height:100dvh;color:var(--text);font:14px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.01em;background:radial-gradient(600px 420px at 50% -170px,rgba(124,92,255,.27),transparent 75%),radial-gradient(420px 360px at 100% 45%,rgba(34,211,238,.055),transparent 75%),var(--bg0)}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);background:rgba(7,9,16,.86);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:35px;height:35px;border-radius:12px;background:radial-gradient(circle at 28% 25%,#a5f3fc,#38bdf8 24%,#8b5cf6 62%,#312e81);box-shadow:0 0 24px #7c3aed55;flex:none}.logo{font-size:20px;font-weight:850;letter-spacing:.19em;background:linear-gradient(90deg,#c4b5fd,#67e8f9);color:transparent;background-clip:text}.brand-sub{display:block;color:#8e9ab2;font-size:9px;letter-spacing:.17em;font-weight:750;margin-top:-2px}
+a{color:#c4b5fd;text-decoration:none}.back,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:13px;padding:9px 13px;background:rgba(20,23,34,.82);color:#e9eaf5;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.18s}
+.back:hover,.btn:hover:not(:disabled){border-color:#8068d5;background:#211b36;transform:translateY(-1px)}
+main{width:min(1120px,100%);margin:auto;padding:clamp(16px,3vw,30px) clamp(12px,3vw,24px) 50px}
+.hero{padding:14px 2px 22px;animation:rise .45s ease both}.eyebrow{font-size:10px;letter-spacing:.2em;color:#b9a7ff;font-weight:850}.hero h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.05em;line-height:1.08;margin:9px 0 11px}.hero p{max-width:680px;color:#a6adbf;line-height:1.75;margin:0}.hero-glow{color:var(--cyan)}
+.notice{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;margin:0 0 17px;border:1px solid rgba(234,179,8,.22);background:rgba(120,83,15,.13);border-radius:16px;color:#e8d6a7;font-size:12px}.notice-icon{font-size:17px;line-height:1.3}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:15px;align-items:start}.panel{min-width:0;padding:18px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,rgba(20,27,44,.94),rgba(12,16,29,.96));box-shadow:0 12px 36px rgba(0,0,0,.18)}.panel h2{font-size:15px;letter-spacing:-.015em;margin:0 0 13px}.step{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:7px;border-radius:8px;background:#292044;color:#cbbcff;font-size:11px}
+.platforms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.platform{border:1px solid var(--line);background:#0d1322;color:#cbd4e8;padding:9px 12px;border-radius:12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.platform.active{background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(34,211,238,.1));border-color:#8b72d5;color:#fff;box-shadow:0 0 0 2px #8b5cf61c}.platform.future{opacity:.48;cursor:not-allowed}
+.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:11px;color:#cbd4e8;font-weight:700}.field input,.field textarea,.field select{width:100%;min-width:0;background:#090e1a;color:#f5f6fa;border:1px solid #30394e;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#8b72d5;box-shadow:0 0 0 3px #8b5cf61c}.field textarea{min-height:105px;resize:vertical}.field small,.muted{color:var(--muted);font-size:11px;line-height:1.65}.upload{display:block;border:1px dashed #596784;border-radius:15px;padding:15px;text-align:center;background:rgba(9,14,26,.65);color:#dce4f8;font-size:12px;font-weight:700}.upload input{display:block;width:100%;margin-top:10px;color:#9aa6bd;font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.btn.primary{background:linear-gradient(135deg,#9b72ff,#6d28d9);border-color:#9677ff;color:#fff;box-shadow:0 5px 18px #6d28d933}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.status{padding:11px 13px;border-radius:13px;background:rgba(8,145,178,.09);border:1px solid rgba(34,211,238,.2);color:#a8e9f3;font-size:12px;margin-top:13px}
+.preview{aspect-ratio:16/9;background:radial-gradient(ellipse at center,#18223a,#090e19 70%);border:1px solid var(--line);border-radius:15px;display:grid;place-items:center;overflow:hidden;color:#7e8ba5;font-size:12px}.preview video{width:100%;height:100%;object-fit:contain}.divider{height:1px;background:var(--line);margin:18px 0}.chip{display:inline-block;border:1px solid #3b4560;border-radius:999px;padding:5px 9px;font-size:10px;color:#cbd3e5;margin:3px 3px 3px 0;background:#11192a}.future-note{color:#8591a8;font-size:11px}.foot{text-align:center;color:#778097;font-size:10px;margin-top:25px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:15px}.hero{padding-top:8px}.back{padding:8px 10px;font-size:11px}}
+@media(max-width:390px){.logo{font-size:17px}.brand-mark{width:31px;height:31px}.brand-sub{font-size:8px}.panel{border-radius:17px}.actions .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="logo">OMNIX <span>CREATOR STUDIO</span></div><a class="back" href="./index.html">← OMNIX</a></header>
+<header>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><div class="logo">OMNIX</div><span class="brand-sub">CREATOR STUDIO</span></div></div>
+  <a class="back" href="./index.html">← <span>Back to OMNIX</span></a>
+</header>
 <main>
-<section class="hero"><div class="eyebrow">MULTI-PLATFORM PUBLISHING WORKSPACE</div><h1>Create once.<br>Publish everywhere.</h1><p>Prepare YouTube videos and Shorts today. Instagram and TikTok connectors can be added later without rebuilding the creator workflow.</p></section>
-<div class="notice"><b>Setup status: YouTube not connected.</b> This first release is a safe workspace preview. Uploading and scheduling stay disabled until the official YouTube OAuth connection is configured and tested by the account owner with parent/guardian supervision. Never paste passwords, OAuth secrets or access tokens here.</div>
+<section class="hero"><div class="eyebrow">OMNIX WORKSPACE / CREATOR TOOLS</div><h1>Create once.<br><span class="hero-glow">Publish everywhere.</span></h1><p>Your content workspace for YouTube videos and Shorts. Prepare, preview and save your publishing drafts in one place.</p></section>
+<div class="notice"><span class="notice-icon">ⓘ</span><div><b>Connection setup is still in progress.</b><br>YouTube upload remains disabled until the account owner completes and verifies the official connection. Never paste passwords, OAuth secrets or access tokens into this page.</div></div>
 <div class="grid">
 <section class="panel">
-<h2>1 · Choose your destination</h2>
+<h2><span class="step">1</span>Choose your destination</h2>
 <div class="platforms"><button class="platform active" data-format="video">▶ YouTube video</button><button class="platform" data-format="short">▯ YouTube Shorts</button><button class="platform future" disabled>◎ Instagram · Later</button><button class="platform future" disabled>♪ TikTok · Later</button></div>
-<h2>2 · Add your content</h2>
-<label class="upload">Choose a video from this device<input id="videoFile" type="file" accept="video/*"></label>
+<h2><span class="step">2</span>Add your content</h2>
+<label class="upload">＋ Choose a video from this device<input id="videoFile" type="file" accept="video/*"></label>
 <div class="field"><label for="topic">What's the video about?</label><input id="topic" maxlength="300" placeholder="Example: 100 days survival in Minecraft"></div>
 <div class="field"><label for="title">Title <span class="muted" id="titleCount">0 / 100</span></label><input id="title" maxlength="100" placeholder="Your video title"></div>
 <div class="field"><label for="description">Description</label><textarea id="description" maxlength="5000" placeholder="What viewers will see in this video..."></textarea></div>
 <div class="field"><label for="tags">Tags (comma separated)</label><input id="tags" maxlength="500" placeholder="minecraft, survival, gaming"></div>
 <div class="field"><label for="privacy">Upload visibility</label><select id="privacy"><option value="private">Private (recommended for testing)</option><option value="unlisted">Unlisted</option><option value="public">Public (requires explicit final approval)</option></select></div>
-<div class="field"><label for="music">Music / sound plan</label><textarea id="music" maxlength="500" placeholder="Describe the mood or choose music you have permission to use. OMNIX will not add copyrighted tracks without permission."></textarea><small>Music must be licensed for your intended use. You can also use YouTube Audio Library tracks and verify their terms.</small></div>
-<div class="actions"><button class="btn primary" id="prepare">Prepare metadata draft</button><button class="btn" id="saveDraft">Save draft on this device</button><button class="btn" id="copyDraft">Copy draft</button></div>
-<div class="status" id="message" role="status">Ready. Choose a format and add your video details.</div>
+<div class="field"><label for="music">Music / sound plan</label><textarea id="music" maxlength="500" placeholder="Describe the mood or choose music you have permission to use. OMNIX will not add copyrighted tracks without permission."></textarea><small>Use music you have permission to publish and check the licence terms.</small></div>
+<div class="actions"><button class="btn primary" id="prepare">✦ Prepare metadata draft</button><button class="btn" id="saveDraft">Save draft</button><button class="btn" id="copyDraft">Copy draft</button></div>
+<div class="status" id="message" role="status" aria-live="polite">Ready. Choose a format and add your video details.</div>
 </section>
 <aside class="panel">
-<h2>Video preview</h2><div class="preview" id="preview">No video selected</div><p class="muted" id="fileInfo">Your selected file stays in this browser preview. It is not uploaded anywhere.</p>
+<h2><span class="step">3</span>Video preview</h2><div class="preview" id="preview">No video selected</div><p class="muted" id="fileInfo">Your selected file stays in this browser preview. It is not uploaded anywhere.</p>
 <div class="divider"></div>
 <h2>Publishing checklist</h2>
 <div><span class="chip">Title</span><span class="chip">Description</span><span class="chip">Tags</span><span class="chip">Thumbnail</span><span class="chip">Rights check</span></div>
-<p class="muted">OMNIX will show a full review screen before any upload. YouTube publishing will use the official Data API and resumable uploads.</p>
+<p class="muted">A full review step will appear before any upload. The connected workflow is planned to use YouTube's official API and resumable uploads.</p>
 <div class="actions"><button class="btn" id="connect" disabled>Connect YouTube · Setup required</button><button class="btn primary" id="upload" disabled>Upload · Not connected</button></div>
-<p class="muted">No video is published by this preview page. A future connected upload will default to Private until you explicitly approve another visibility setting.</p>
-<div class="divider"></div><h2>Roadmap</h2><p><span class="chip">Phase 1 · YouTube videos</span><span class="chip">YouTube Shorts</span></p><p><span class="chip">Phase 2 · Instagram</span><span class="chip">TikTok</span></p>
+<p class="muted">Nothing is published from this preview. A future connected upload will default to Private until the account owner explicitly approves another visibility setting.</p>
+<div class="divider"></div><h2>Coming in phases</h2><p><span class="chip">Phase 1 · YouTube</span><span class="chip">Videos & Shorts</span></p><p class="future-note"><span class="chip">Phase 2 · Instagram</span><span class="chip">TikTok</span></p>
 </aside>
 </div>
-<div class="foot">OMNIX Creator Studio · Created by Arya Gupta · Publishing requires account-owner authorization</div>
+<div class="foot">OMNIX Creator Studio · Created by Arya Gupta · Account-owner authorization required for publishing</div>
 </main>
 <script src="./creator-engine.js"></script>
-</body></html>
+</body>
+</html>
