@@ -798,9 +798,50 @@ async function callGemini(systemInstruction, contents, apiKey, cloudflareAI, ski
   return { ok: false, status: 502, message, upstreamStatus: lastStatus, upstreamMessage: lastError, fallbackError, model: lastModel };
 }
 
+
+const YOUTUBE_REDIRECT_URI = "https://omnix-brain.aryaone4565.workers.dev/youtube/oauth/callback";
+const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.upload";
+function b64url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
+async function youtubeKey(secret){if(!secret||secret.length<32)throw new Error("YOUTUBE_OAUTH_STATE_SECRET must be at least 32 characters.");const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret));return crypto.subtle.importKey("raw",d,{name:"AES-GCM"},false,["encrypt"]);}
+async function storeEncryptedRefreshToken(token,secret){const key=await youtubeKey(secret);const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(token));return{iv:b64url(iv),cipher:b64url(new Uint8Array(cipher))};}
+async function startYouTubeOAuth(env,user){
+ if(!env.YOUTUBE_CLIENT_ID||!env.YOUTUBE_CLIENT_SECRET||!env.YOUTUBE_OAUTH_STATE_SECRET||!env.OMNIX_DB)return json({error:"YouTube OAuth configuration or OMNIX_DB is missing."},503);
+ await env.OMNIX_DB.prepare("CREATE TABLE IF NOT EXISTS youtube_oauth_states (state_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+ await env.OMNIX_DB.prepare("CREATE TABLE IF NOT EXISTS youtube_connections (user_id TEXT PRIMARY KEY, encrypted_refresh_token TEXT NOT NULL, token_iv TEXT NOT NULL, scope TEXT NOT NULL, connected_at TEXT NOT NULL)").run();
+ const state=b64url(crypto.getRandomValues(new Uint8Array(32)));
+ const hash=b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(state))));
+ await env.OMNIX_DB.prepare("INSERT INTO youtube_oauth_states (state_hash,user_id,expires_at) VALUES (?,?,?)").bind(hash,user.uid,Math.floor(Date.now()/1000)+600).run();
+ const u=new URL("https://accounts.google.com/o/oauth2/v2/auth");
+ for(const [k,v] of Object.entries({client_id:env.YOUTUBE_CLIENT_ID,redirect_uri:YOUTUBE_REDIRECT_URI,response_type:"code",scope:YOUTUBE_SCOPE,access_type:"offline",prompt:"consent",state}))u.searchParams.set(k,v);
+ return json({authorizationUrl:u.toString(),expiresIn:600});
+}
+async function youtubeOAuthCallback(request,env){
+ const u=new URL(request.url),code=u.searchParams.get("code"),state=u.searchParams.get("state");
+ if(u.searchParams.get("error"))return new Response("Google authorization was cancelled. Return to OMNIX and try again.",{status:400});
+ if(!code||!state||!env.OMNIX_DB||!env.YOUTUBE_CLIENT_ID||!env.YOUTUBE_CLIENT_SECRET||!env.YOUTUBE_OAUTH_STATE_SECRET)return new Response("Invalid OAuth callback.",{status:400});
+ await env.OMNIX_DB.prepare("CREATE TABLE IF NOT EXISTS youtube_oauth_states (state_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+ await env.OMNIX_DB.prepare("CREATE TABLE IF NOT EXISTS youtube_connections (user_id TEXT PRIMARY KEY, encrypted_refresh_token TEXT NOT NULL, token_iv TEXT NOT NULL, scope TEXT NOT NULL, connected_at TEXT NOT NULL)").run();
+ const hash=b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(state))));
+ const rec=await env.OMNIX_DB.prepare("SELECT user_id,expires_at FROM youtube_oauth_states WHERE state_hash=?").bind(hash).first();
+ await env.OMNIX_DB.prepare("DELETE FROM youtube_oauth_states WHERE state_hash=?").bind(hash).run();
+ if(!rec||rec.expires_at<Math.floor(Date.now()/1000))return new Response("This link expired or was already used. Start again from OMNIX.",{status:400});
+ const resp=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env.YOUTUBE_CLIENT_ID,client_secret:env.YOUTUBE_CLIENT_SECRET,redirect_uri:YOUTUBE_REDIRECT_URI,grant_type:"authorization_code"}),signal:AbortSignal.timeout(12000)});
+ const data=await resp.json().catch(()=>({}));
+ if(!resp.ok||!data.refresh_token){console.error("YouTube token exchange failed",resp.status,String(data.error||"refresh token missing").slice(0,160));return new Response("Google did not provide a refresh token. Ask the channel owner to retry consent.",{status:400});}
+ const enc=await storeEncryptedRefreshToken(data.refresh_token,env.YOUTUBE_OAUTH_STATE_SECRET);
+ await env.OMNIX_DB.prepare("INSERT INTO youtube_connections (user_id,encrypted_refresh_token,token_iv,scope,connected_at) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET encrypted_refresh_token=excluded.encrypted_refresh_token,token_iv=excluded.token_iv,scope=excluded.scope,connected_at=excluded.connected_at").bind(rec.user_id,enc.cipher,enc.iv,String(data.scope||YOUTUBE_SCOPE),new Date().toISOString()).run();
+ return new Response("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>OMNIX connected</title><main style='font:16px system-ui;max-width:520px;margin:12vh auto;padding:24px'><h1>YouTube connected</h1><p>Authorization was securely saved. Return to OMNIX Creator Studio. Uploading is not enabled yet.</p></main>",{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+}
+
 export default {
   async fetch(request, env) {
     const requestStartedAt = Date.now();
+    const earlyUrl = new URL(request.url);
+    if (request.method === "GET" && earlyUrl.pathname === "/youtube/oauth/callback") {
+      try { return await youtubeOAuthCallback(request, env); }
+      catch (error) { console.error("YouTube OAuth callback error:", String(error?.message || error).slice(0,180)); return new Response("YouTube connection failed. Check Worker logs and retry.", {status:500}); }
+    }
+
     const origin = request.headers.get("Origin") || "";
 
     if (request.method === "OPTIONS") {
@@ -865,6 +906,13 @@ export default {
 
     const authenticatedUser = await verifyFirebaseRequest(request);
     if (!authenticatedUser) return json({ error: "Sign in to OMNIX AI with Firebase first." }, 401);
+
+
+    if (url.pathname === "/youtube/oauth/start") {
+      if (request.method !== "POST") return json({error:"Method not allowed."},405);
+      try { return await startYouTubeOAuth(env, authenticatedUser); }
+      catch (error) { console.error("YouTube OAuth start error:",String(error?.message||error).slice(0,180)); return json({error:"Could not start YouTube authorization. Check Worker logs."},500); }
+    }
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     if (isRateLimited(ip)) {
