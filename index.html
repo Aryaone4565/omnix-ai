@@ -567,6 +567,45 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 @media(max-width:900px){.overview-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.omnix-overview-grid{display:flex;flex-direction:column}.overview-metrics{gap:6px}.overview-metric{padding:9px}.overview-metric strong{font-size:15px}.overview-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* OMNIX Motion Polish — subtle, responsive, reduced-motion friendly */
+:root{--om-ease:cubic-bezier(.2,.75,.25,1)}
+.os-main{position:relative;isolation:isolate}
+.os-main:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 82% 4%,rgba(126,105,230,.075),transparent 34%),radial-gradient(ellipse at 8% 48%,rgba(70,160,190,.055),transparent 38%);animation:omAmbientDrift 16s ease-in-out infinite alternate}
+.os-top{animation:omDropIn .55s var(--om-ease) both}
+.os-greeting{animation:omRiseIn .7s .08s var(--om-ease) both}
+.os-stat{animation:omRiseIn .65s var(--om-ease) both;transition:transform .28s var(--om-ease),box-shadow .28s,border-color .28s}
+.os-stat:nth-child(1){animation-delay:.12s}.os-stat:nth-child(2){animation-delay:.19s}.os-stat:nth-child(3){animation-delay:.26s}.os-stat:nth-child(4){animation-delay:.33s}
+.os-stat:hover{transform:translateY(-5px) scale(1.012);box-shadow:0 14px 34px rgba(25,35,55,.10);border-color:rgba(130,110,210,.35)}
+.os-panel{animation:omRiseIn .7s .2s var(--om-ease) both;transition:transform .3s var(--om-ease),box-shadow .3s,border-color .3s}
+.os-panel:hover{border-color:rgba(130,110,210,.25);box-shadow:0 12px 34px rgba(25,35,55,.07)}
+.os-nav button{position:relative;overflow:hidden;transition:background .22s,border-color .22s,transform .22s var(--om-ease),color .22s}
+.os-nav button:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#9274ed,#64bfd0);transform:scaleY(0);transition:transform .22s var(--om-ease);border-radius:4px}
+.os-nav button:hover{transform:translateX(3px);background:#f5f4f9}
+.os-nav button.active:before{transform:scaleY(1)}
+.os-actions button,.overview-actions button,#send{position:relative;overflow:hidden;transition:transform .22s var(--om-ease),box-shadow .22s,filter .22s}
+.os-actions button:hover,.overview-actions button:hover,#send:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,35,55,.12)}
+.os-actions button:active,.overview-actions button:active,#send:active{transform:scale(.97)}
+.os-actions button:after,.overview-actions button:after,#send:after{content:"";position:absolute;top:-120%;left:-45%;width:35%;height:340%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transition:left .65s var(--om-ease)}
+.os-actions button:hover:after,.overview-actions button:hover:after,#send:hover:after{left:130%}
+.overview-metric{transition:transform .25s var(--om-ease),background .25s}
+.overview-metric:hover{transform:translateY(-3px);background:#faf9fd}
+#status{transition:color .25s}
+#status:before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:currentColor;vertical-align:1px;animation:omStatusPulse 2s ease-in-out infinite}
+#messages .message{animation:omMessageIn .38s var(--om-ease) both;transform-origin:bottom}
+.ai-settings-card,.auth-card{animation:omModalIn .38s var(--om-ease) both}
+#aiSettingsPanel:not([hidden]),#authPanel:not([hidden]){animation:omFadeIn .2s ease both}
+#composer{transition:box-shadow .25s,border-color .25s,transform .25s var(--om-ease)}
+#composer:focus-within{transform:translateY(-2px);box-shadow:0 8px 28px rgba(40,40,60,.08)}
+@keyframes omAmbientDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.025)}}
+@keyframes omDropIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes omRiseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes omMessageIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes omModalIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes omFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes omStatusPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor}50%{opacity:.55;box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){.os-main:before,#status:before{animation:none!important}.os-top,.os-greeting,.os-stat,.os-panel,#messages .message,.ai-settings-card,.auth-card{animation:none!important}.os-stat,.os-panel,.os-nav button,.os-actions button,.overview-actions button,#send,#composer,.overview-metric{transition:none!important}.os-stat:hover,.os-nav button:hover,.os-actions button:hover,.overview-actions button:hover,#send:hover,#composer:focus-within{transform:none!important}}
+
 </style>
 </head>
 <body>
