@@ -658,6 +658,60 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   }
 }
 
+
+/* OMNIX send-flight animation: launch orb + transmitting composer */
+#send {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+#send.omni-sending {
+  color:transparent !important;
+  background:linear-gradient(135deg,#6d28d9,#0891b2) !important;
+  box-shadow:0 0 0 3px #8b5cf622,0 0 24px #38bdf866,0 0 42px #8b5cf644 !important;
+  animation:omniSendPulse .9s ease-in-out infinite alternate;
+}
+#send.omni-sending::after {
+  content:"";
+  position:absolute;
+  left:50%; top:50%;
+  width:15px; height:15px;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff 0 12%,#a5f3fc 25%,#38bdf8 52%,#8b5cf6 78%);
+  box-shadow:0 0 9px #fff,0 0 18px #38bdf8,0 0 28px #8b5cf6;
+  transform:translate(-50%,-50%);
+  animation:omniSendOrb .85s cubic-bezier(.45,0,.2,1) infinite;
+}
+.composer.omni-transmitting {
+  border-color:#8b5cf6 !important;
+  box-shadow:0 0 0 3px #8b5cf622,0 0 26px #38bdf833,0 10px 35px #0005 !important;
+  animation:omniTransmit .8s ease-in-out infinite alternate;
+}
+.message.user {
+  animation:omniSentMessage .42s cubic-bezier(.18,.8,.25,1) both;
+}
+@keyframes omniSendOrb {
+  0% { transform:translate(-50%,-50%) scale(.45); filter:brightness(.9); }
+  50% { transform:translate(-50%,-50%) scale(1.18); filter:brightness(1.35); }
+  100% { transform:translate(-50%,-50%) scale(.7); filter:brightness(1); }
+}
+@keyframes omniSendPulse {
+  from { filter:brightness(1); transform:scale(1); }
+  to { filter:brightness(1.22); transform:scale(1.045); }
+}
+@keyframes omniTransmit {
+  from { box-shadow:0 0 0 2px #8b5cf611,0 8px 28px #0004; }
+  to { box-shadow:0 0 0 4px #38bdf822,0 0 28px #8b5cf644; }
+}
+@keyframes omniSentMessage {
+  from { opacity:0; transform:translate(18px,10px) scale(.96); filter:blur(3px); }
+  to { opacity:1; transform:translate(0,0) scale(1); filter:blur(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #send.omni-sending,.composer.omni-transmitting,.message.user { animation:none !important; }
+  #send.omni-sending::after { animation:none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1168,6 +1222,8 @@ async function submitMessage() {
   conversation.push({ role: "user", content: text });
   input.value = "";
   send.disabled = true;
+  send.classList.add("omni-sending");
+  document.querySelector(".composer")?.classList.add("omni-transmitting");
   statusLabel.textContent = "● OMNIX IS THINKING";
   const pending = addMessage("Thinking…", "assistant");
   try {
@@ -1222,6 +1278,8 @@ async function submitMessage() {
     conversation.push({ role: "assistant", content: pending.textContent });
   } finally {
     send.disabled = false;
+    send.classList.remove("omni-sending");
+    document.querySelector(".composer")?.classList.remove("omni-transmitting");
     input.focus();
     document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
   }
