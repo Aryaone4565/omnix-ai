@@ -580,6 +580,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 <button id="navConnectors"><span>⌘</span><span class="nav-text">Connectors</span></button>
 <button id="navMemory"><span>▤</span><span class="nav-text">Memory</span></button>
 <button id="navSettings"><span>⚙</span><span class="nav-text">AI settings</span></button>
+<button id="navCreator"><span>▶</span><span class="nav-text">Creator Studio</span></button>
 </nav><div class="os-nav-label">TOOLS</div><nav class="os-nav"><button id="navNewChat"><span>＋</span><span class="nav-text">New conversation</span></button></nav>
 <div class="os-spacer"></div><div class="os-profile"><span class="os-avatar">O</span><span class="os-profile-text"><b>OMNIX user</b><small>Personal workspace</small></span></div>
 </aside>
@@ -608,6 +609,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 <button type="button" onclick="document.getElementById('navNewChat').click()"><b>＋ New chat</b><span>Start fresh</span></button>
 <button type="button" onclick="document.getElementById('navMemory').click()"><b>▤ Memory</b><span>View saved context</span></button>
 <button type="button" onclick="document.getElementById('navSettings').click()"><b>⚙ AI settings</b><span>Choose your provider</span></button>
+<button type="button" onclick="location.href='./creator.html'"><b>▶ Creator Studio</b><span>Prepare YouTube videos and Shorts</span></button>
 </div>
 </section>
 <section class="os-panel overview-connectors">
@@ -635,6 +637,7 @@ function setOsPage(page){
 document.getElementById("navDashboard").onclick=()=>setOsPage("dashboard");
 document.getElementById("navAsk").onclick=()=>setOsPage("chat");
 document.getElementById("navConnectors").onclick=()=>location.href="./connectors.html";
+document.getElementById("navCreator").onclick=()=>location.href="./creator.html";
 document.getElementById("topConnectors").onclick=()=>location.href="./connectors.html";
 document.getElementById("navMemory").onclick=()=>{setOsPage("memory");memoryAction("show");};
 document.getElementById("navSettings").onclick=()=>{pageBeforeSettings = pageTitle.textContent === "Ask OMNIX" ? "chat" : pageTitle.textContent === "Memory" ? "memory" : "dashboard";setOsPage("settings");openAISettings();};
