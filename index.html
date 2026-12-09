@@ -606,6 +606,58 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 @keyframes omStatusPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor}50%{opacity:.55;box-shadow:0 0 0 4px transparent}}
 @media(prefers-reduced-motion:reduce){.os-main:before,#status:before{animation:none!important}.os-top,.os-greeting,.os-stat,.os-panel,#messages .message,.ai-settings-card,.auth-card{animation:none!important}.os-stat,.os-panel,.os-nav button,.os-actions button,.overview-actions button,#send,#composer,.overview-metric{transition:none!important}.os-stat:hover,.os-nav button:hover,.os-actions button:hover,.overview-actions button:hover,#send:hover,#composer:focus-within{transform:none!important}}
 
+
+/* OMNIX writing-orb: a luminous cursor sweeps across each newly rendered AI line */
+.omni-writing .md-line,
+.omni-writing .md-heading,
+.omni-writing .md-list {
+  position:relative;
+  overflow:hidden;
+  clip-path:inset(0 100% 0 0);
+  animation:omniInkReveal 1.05s cubic-bezier(.2,.75,.2,1) both;
+}
+.omni-writing > :nth-child(2) { animation-delay:.12s; }
+.omni-writing > :nth-child(3) { animation-delay:.24s; }
+.omni-writing > :nth-child(4) { animation-delay:.36s; }
+.omni-writing > :nth-child(5) { animation-delay:.48s; }
+.omni-writing > :nth-child(6) { animation-delay:.60s; }
+.omni-writing > :nth-child(7) { animation-delay:.72s; }
+.omni-writing .md-line::after,
+.omni-writing .md-heading::after,
+.omni-writing .md-list::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:0;
+  top:50%;
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff 0 12%,#a5f3fc 22%,#38bdf8 48%,#8b5cf6 76%,transparent 100%);
+  box-shadow:0 0 8px #fff,0 0 17px #38bdf8,0 0 27px #8b5cf6;
+  transform:translate(-50%,-50%);
+  animation:omniOrbWrite 1.05s cubic-bezier(.2,.75,.2,1) both;
+}
+@keyframes omniInkReveal {
+  from { clip-path:inset(0 100% 0 0); }
+  to { clip-path:inset(0 0 0 0); }
+}
+@keyframes omniOrbWrite {
+  0% { left:0%; opacity:0; transform:translate(-50%,-50%) scale(.45); }
+  8% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  88% { opacity:1; }
+  100% { left:100%; opacity:0; transform:translate(-50%,-50%) scale(.55); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .omni-writing .md-line,.omni-writing .md-heading,.omni-writing .md-list {
+    clip-path:none; animation:none;
+  }
+  .omni-writing .md-line::after,.omni-writing .md-heading::after,.omni-writing .md-list::after {
+    display:none; animation:none;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -784,6 +836,8 @@ function renderInlineMarkdown(parent, text) {
 function renderFormattedText(element, text) {
   const source = String(text == null ? "" : text).replace(/\r\n?/g, "\n");
   element.replaceChildren();
+  element.classList.remove("omni-writing");
+  element.classList.add("omni-writing");
   const lines = source.split("\n");
   let list = null;
   for (const line of lines) {
