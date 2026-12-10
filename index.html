@@ -614,14 +614,8 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   position:relative;
   overflow:hidden;
   clip-path:inset(0 100% 0 0);
-  animation:omniInkReveal 1.05s cubic-bezier(.2,.75,.2,1) both;
+  animation:omniInkReveal 1.8s cubic-bezier(.2,.75,.2,1) both;
 }
-.omni-writing > :nth-child(2) { animation-delay:.12s; }
-.omni-writing > :nth-child(3) { animation-delay:.24s; }
-.omni-writing > :nth-child(4) { animation-delay:.36s; }
-.omni-writing > :nth-child(5) { animation-delay:.48s; }
-.omni-writing > :nth-child(6) { animation-delay:.60s; }
-.omni-writing > :nth-child(7) { animation-delay:.72s; }
 .omni-writing .md-line::after,
 .omni-writing .md-heading::after,
 .omni-writing .md-list::after {
@@ -637,7 +631,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   background:radial-gradient(circle at 35% 30%,#fff 0 12%,#a5f3fc 22%,#38bdf8 48%,#8b5cf6 76%,transparent 100%);
   box-shadow:0 0 8px #fff,0 0 17px #38bdf8,0 0 27px #8b5cf6;
   transform:translate(-50%,-50%);
-  animation:omniOrbWrite 1.05s cubic-bezier(.2,.75,.2,1) both;
+  animation:omniOrbWrite 1.8s cubic-bezier(.2,.75,.2,1) both;
 }
 @keyframes omniInkReveal {
   from { clip-path:inset(0 100% 0 0); }
@@ -944,6 +938,14 @@ function renderFormattedText(element, text) {
     renderInlineMarkdown(block, heading ? heading[2] : line);
     element.appendChild(block);
   }
+  // Queue each rendered block so the writing orb completes one line before starting the next.
+  Array.from(element.children).forEach((child, index) => {
+    if (child.classList.contains("md-line") || child.classList.contains("md-heading") || child.classList.contains("md-list")) {
+      child.style.animationDuration = "1.8s";
+      child.style.animationDelay = (index * 1.65) + "s";
+      child.style.setProperty("--omni-line-delay", (index * 1.65) + "s");
+    }
+  });
 }
 
 function addMessage(text, type) {
