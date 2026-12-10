@@ -729,6 +729,31 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   #send.omni-sending::after,.composer.omni-transmitting::after { animation:none !important; }
 }
 
+
+/* White UI thinking indicator — quiet, neutral and consistent with the existing dashboard */
+#messages .message.is-pending {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:46px;
+  color:#858581;
+  background:#fff;
+  border-color:#e9e9e7;
+}
+#messages .message.is-pending .om-thinking { gap:4px; }
+#messages .message.is-pending .om-thinking i {
+  width:6px;
+  height:6px;
+  background:#a3a3a0;
+  animation:omThink 1.05s ease-in-out infinite;
+}
+#messages .message.is-pending .om-thinking i:nth-child(2) { animation-delay:.16s; }
+#messages .message.is-pending .om-thinking i:nth-child(3) { animation-delay:.32s; }
+.om-thinking-label { color:#858581; font-size:12px; line-height:1; }
+@media(prefers-reduced-motion:reduce) {
+  #messages .message.is-pending .om-thinking i { animation:none !important; opacity:1; }
+}
+
 </style>
 </head>
 <body>
@@ -1257,7 +1282,12 @@ async function submitMessage() {
   send.classList.add("omni-sending");
   document.querySelector(".composer")?.classList.add("omni-transmitting");
   statusLabel.textContent = "● OMNIX IS THINKING";
-  const pending = addMessage("Thinking…", "assistant");
+  const pending = addMessage("", "assistant");
+  pending.classList.add("is-pending");
+  pending.setAttribute("role", "status");
+  pending.setAttribute("aria-live", "polite");
+  pending.setAttribute("aria-label", "OMNIX is thinking");
+  pending.innerHTML = '<span class="om-thinking" aria-hidden="true"><i></i><i></i><i></i></span><span class="om-thinking-label">Thinking</span>';
   try {
     if (await handleGmailSearchCommand(text, pending)) {
       conversation.push({ role: "assistant", content: pending.textContent });
