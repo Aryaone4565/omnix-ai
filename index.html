@@ -659,7 +659,8 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 }
 
 
-/* OMNIX send-flight animation: launch orb + transmitting composer */
+/* OMNIX send-flight animation: a bright energy orb travels while the message is being sent */
+.composer { position:relative; }
 #send {
   position:relative;
   overflow:hidden;
@@ -669,31 +670,52 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   color:transparent !important;
   background:linear-gradient(135deg,#6d28d9,#0891b2) !important;
   box-shadow:0 0 0 3px #8b5cf622,0 0 24px #38bdf866,0 0 42px #8b5cf644 !important;
-  animation:omniSendPulse .9s ease-in-out infinite alternate;
+  animation:omniSendPulse .75s ease-in-out infinite alternate;
 }
 #send.omni-sending::after {
   content:"";
   position:absolute;
   left:50%; top:50%;
-  width:15px; height:15px;
+  width:17px; height:17px;
   border-radius:50%;
   background:radial-gradient(circle at 32% 28%,#fff 0 12%,#a5f3fc 25%,#38bdf8 52%,#8b5cf6 78%);
   box-shadow:0 0 9px #fff,0 0 18px #38bdf8,0 0 28px #8b5cf6;
   transform:translate(-50%,-50%);
-  animation:omniSendOrb .85s cubic-bezier(.45,0,.2,1) infinite;
+  animation:omniSendOrb .72s ease-in-out infinite;
 }
 .composer.omni-transmitting {
   border-color:#8b5cf6 !important;
   box-shadow:0 0 0 3px #8b5cf622,0 0 26px #38bdf833,0 10px 35px #0005 !important;
   animation:omniTransmit .8s ease-in-out infinite alternate;
 }
+.composer.omni-transmitting::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:4;
+  top:-3px;
+  left:5%;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 28%,#fff 0 13%,#a5f3fc 25%,#38bdf8 55%,#8b5cf6 80%);
+  box-shadow:0 0 8px #fff,0 0 16px #38bdf8,0 0 25px #8b5cf6;
+  animation:omniComposerFlight 1.25s cubic-bezier(.45,0,.25,1) infinite;
+}
 .message.user {
   animation:omniSentMessage .42s cubic-bezier(.18,.8,.25,1) both;
 }
+@keyframes omniComposerFlight {
+  0% { left:5%; top:-3px; opacity:0; transform:scale(.55); }
+  12% { opacity:1; }
+  48% { top:-7px; transform:scale(1.2); }
+  88% { opacity:1; }
+  100% { left:93%; top:-3px; opacity:0; transform:scale(.65); }
+}
 @keyframes omniSendOrb {
-  0% { transform:translate(-50%,-50%) scale(.45); filter:brightness(.9); }
-  50% { transform:translate(-50%,-50%) scale(1.18); filter:brightness(1.35); }
-  100% { transform:translate(-50%,-50%) scale(.7); filter:brightness(1); }
+  0% { transform:translate(-50%,-50%) scale(.5); filter:brightness(.9); }
+  50% { transform:translate(-50%,-50%) scale(1.25); filter:brightness(1.45); }
+  100% { transform:translate(-50%,-50%) scale(.65); filter:brightness(1); }
 }
 @keyframes omniSendPulse {
   from { filter:brightness(1); transform:scale(1); }
@@ -709,7 +731,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 }
 @media(prefers-reduced-motion:reduce) {
   #send.omni-sending,.composer.omni-transmitting,.message.user { animation:none !important; }
-  #send.omni-sending::after { animation:none !important; }
+  #send.omni-sending::after,.composer.omni-transmitting::after { animation:none !important; }
 }
 
 </style>
