@@ -607,18 +607,19 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 @media(prefers-reduced-motion:reduce){.os-main:before,#status:before{animation:none!important}.os-top,.os-greeting,.os-stat,.os-panel,#messages .message,.ai-settings-card,.auth-card{animation:none!important}.os-stat,.os-panel,.os-nav button,.os-actions button,.overview-actions button,#send,#composer,.overview-metric{transition:none!important}.os-stat:hover,.os-nav button:hover,.os-actions button:hover,.overview-actions button:hover,#send:hover,#composer:focus-within{transform:none!important}}
 
 
-/* OMNIX writing-orb: a luminous cursor sweeps across each newly rendered AI line */
+/* OMNIX writing-orb: slow, strictly sequential line-by-line reveal */
 .omni-writing .md-line,
 .omni-writing .md-heading,
-.omni-writing .md-list {
+.omni-writing .md-list li {
   position:relative;
   overflow:hidden;
   clip-path:inset(0 100% 0 0);
-  animation:omniInkReveal 1.8s cubic-bezier(.2,.75,.2,1) both;
+  animation:omniInkReveal 1.6s cubic-bezier(.2,.75,.2,1) var(--write-delay,0s) both;
 }
+.omni-writing .md-list { overflow:visible; }
 .omni-writing .md-line::after,
 .omni-writing .md-heading::after,
-.omni-writing .md-list::after {
+.omni-writing .md-list li::after {
   content:"";
   position:absolute;
   z-index:2;
@@ -631,7 +632,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   background:radial-gradient(circle at 35% 30%,#fff 0 12%,#a5f3fc 22%,#38bdf8 48%,#8b5cf6 76%,transparent 100%);
   box-shadow:0 0 8px #fff,0 0 17px #38bdf8,0 0 27px #8b5cf6;
   transform:translate(-50%,-50%);
-  animation:omniOrbWrite 1.8s cubic-bezier(.2,.75,.2,1) both;
+  animation:omniOrbWrite 1.6s cubic-bezier(.2,.75,.2,1) var(--write-delay,0s) both;
 }
 @keyframes omniInkReveal {
   from { clip-path:inset(0 100% 0 0); }
@@ -644,10 +645,10 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   100% { left:100%; opacity:0; transform:translate(-50%,-50%) scale(.55); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .omni-writing .md-line,.omni-writing .md-heading,.omni-writing .md-list {
+  .omni-writing .md-line,.omni-writing .md-heading,.omni-writing .md-list li {
     clip-path:none; animation:none;
   }
-  .omni-writing .md-line::after,.omni-writing .md-heading::after,.omni-writing .md-list::after {
+  .omni-writing .md-line::after,.omni-writing .md-heading::after,.omni-writing .md-list li::after {
     display:none; animation:none;
   }
 }
@@ -910,6 +911,11 @@ function renderFormattedText(element, text) {
   element.classList.add("omni-writing");
   const lines = source.split("\n");
   let list = null;
+  let revealIndex = 0;
+  const scheduleReveal = node => {
+    node.style.setProperty("--write-delay", (revealIndex * 1.65) + "s");
+    revealIndex += 1;
+  };
   for (const line of lines) {
     const bullet = /^\s*[-*]\s+(.+)$/.exec(line);
     const numbered = /^\s*\d+[.)]\s+(.+)$/.exec(line);
@@ -921,6 +927,7 @@ function renderFormattedText(element, text) {
         element.appendChild(list);
       }
       const li = document.createElement("li");
+      scheduleReveal(li);
       renderInlineMarkdown(li, (bullet || numbered)[1]);
       list.appendChild(li);
       continue;
@@ -935,6 +942,7 @@ function renderFormattedText(element, text) {
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);
     const block = document.createElement("div");
     block.className = heading ? "md-heading md-h" + heading[1].length : "md-line";
+    scheduleReveal(block);
     renderInlineMarkdown(block, heading ? heading[2] : line);
     element.appendChild(block);
   }
