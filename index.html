@@ -754,6 +754,20 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   #messages .message.is-pending .om-thinking i { animation:none !important; opacity:1; }
 }
 
+
+/* OMNIX darker reply text — keep the Thinking label muted */
+#messages .assistant:not(.is-pending) {
+  color:#111111 !important;
+}
+#messages .assistant:not(.is-pending) .md-line,
+#messages .assistant:not(.is-pending) .md-heading,
+#messages .assistant:not(.is-pending) .md-list,
+#messages .assistant:not(.is-pending) .md-list li,
+#messages .assistant:not(.is-pending) p,
+#messages .assistant:not(.is-pending) li {
+  color:#111111;
+}
+
 </style>
 </head>
 <body>
