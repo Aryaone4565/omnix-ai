@@ -856,7 +856,23 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   color:#111111;
 }
 
-\n.chat-history-list{display:grid;gap:3px;max-height:38vh;overflow-y:auto;padding:0 2px}.chat-history-item{display:flex;align-items:center;gap:5px;min-width:0}.chat-history-open{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:8px 9px;border-radius:8px;color:#626262;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.chat-history-open:hover,.chat-history-open.active{background:#ececea;color:#171717;font-weight:700}.chat-history-delete{border:0;background:transparent;color:#aaa;padding:6px;border-radius:6px;cursor:pointer}.chat-history-delete:hover{background:#f3e8e8;color:#b42318}.chat-history-empty{padding:7px 9px;color:#aaa;font-size:10px;line-height:1.5}@media(max-width:760px){.os-shell{grid-template-columns:58px minmax(0,1fr)}.os-sidebar{padding:14px 6px}.os-brand-name,.os-workspace,.os-nav-label,.os-nav .nav-text,.os-spacer,.os-profile-text{display:none!important}.os-nav button{justify-content:center;padding:11px 5px}.os-nav button span:first-child{width:auto}}@media(max-width:650px){#topHistory{display:inline-flex!important}.os-sidebar.history-open .chat-history-list{display:grid!important;position:fixed;z-index:80;left:58px;top:58px;width:min(270px,calc(100vw - 70px));max-height:65dvh;padding:10px;background:#fff;border:1px solid #e5e5e3;border-radius:0 0 14px 14px;box-shadow:0 14px 35px #0002}.os-sidebar.history-open .chat-history-item{min-height:36px}.os-sidebar.history-open .chat-history-open{font-size:12px}}\n</style>
+\n.chat-history-list{display:grid;gap:3px;max-height:38vh;overflow-y:auto;padding:0 2px}.chat-history-item{display:flex;align-items:center;gap:5px;min-width:0}.chat-history-open{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:8px 9px;border-radius:8px;color:#626262;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.chat-history-open:hover,.chat-history-open.active{background:#ececea;color:#171717;font-weight:700}.chat-history-delete{border:0;background:transparent;color:#aaa;padding:6px;border-radius:6px;cursor:pointer}.chat-history-delete:hover{background:#f3e8e8;color:#b42318}.chat-history-empty{padding:7px 9px;color:#aaa;font-size:10px;line-height:1.5}@media(max-width:760px){.os-shell{grid-template-columns:58px minmax(0,1fr)}.os-sidebar{padding:14px 6px}.os-brand-name,.os-workspace,.os-nav-label,.os-nav .nav-text,.os-spacer,.os-profile-text{display:none!important}.os-nav button{justify-content:center;padding:11px 5px}.os-nav button span:first-child{width:auto}}@media(max-width:650px){#topHistory{display:inline-flex!important}.os-sidebar.history-open .chat-history-list{display:grid!important;position:fixed;z-index:80;left:58px;top:58px;width:min(270px,calc(100vw - 70px));max-height:65dvh;padding:10px;background:#fff;border:1px solid #e5e5e3;border-radius:0 0 14px 14px;box-shadow:0 14px 35px #0002}.os-sidebar.history-open .chat-history-item{min-height:36px}.os-sidebar.history-open .chat-history-open{font-size:12px}}\n
+/* FINAL OVERRIDE: keep completed OMNIX answers genuinely dark and readable */
+#messages .message.assistant:not(.is-pending),
+#messages .message.assistant:not(.is-pending) *:not(.om-thinking):not(.om-thinking-label) {
+  color:#111111 !important;
+  -webkit-text-fill-color:#111111 !important;
+}
+#messages .message.assistant:not(.is-pending) .sources-title {
+  color:#8b4b24 !important;
+  -webkit-text-fill-color:#8b4b24 !important;
+}
+#messages .message.assistant:not(.is-pending) .sources a {
+  color:#315f83 !important;
+  -webkit-text-fill-color:#315f83 !important;
+}
+
+</style>
 </head>
 <body>
 <div class="os-shell">
