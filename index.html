@@ -856,7 +856,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
   color:#111111;
 }
 
-</style>
+\n.chat-history-list{display:grid;gap:3px;max-height:38vh;overflow-y:auto;padding:0 2px}.chat-history-item{display:flex;align-items:center;gap:5px;min-width:0}.chat-history-open{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:8px 9px;border-radius:8px;color:#626262;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.chat-history-open:hover,.chat-history-open.active{background:#ececea;color:#171717;font-weight:700}.chat-history-delete{border:0;background:transparent;color:#aaa;padding:6px;border-radius:6px;cursor:pointer}.chat-history-delete:hover{background:#f3e8e8;color:#b42318}.chat-history-empty{padding:7px 9px;color:#aaa;font-size:10px;line-height:1.5}@media(max-width:760px){.os-shell{grid-template-columns:58px minmax(0,1fr)}.os-sidebar{padding:14px 6px}.os-brand-name,.os-workspace,.os-nav-label,.os-nav .nav-text,.os-spacer,.os-profile-text,.chat-history-list{display:none!important}.os-nav button{justify-content:center;padding:11px 5px}.os-nav button span:first-child{width:auto}}\n</style>
 </head>
 <body>
 <div class="os-shell">
@@ -870,7 +870,7 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 <button id="navMemory"><span>▤</span><span class="nav-text">Memory</span></button>
 <button id="navSettings"><span>⚙</span><span class="nav-text">AI settings</span></button>
 <button id="navCreator"><span>▶</span><span class="nav-text">Creator Studio</span></button>
-</nav><div class="os-nav-label">TOOLS</div><nav class="os-nav"><button id="navNewChat"><span>＋</span><span class="nav-text">New conversation</span></button></nav>
+</nav><div class="os-nav-label">TOOLS</div><nav class="os-nav"><button id="navNewChat"><span>＋</span><span class="nav-text">New conversation</span></button></nav><div class="os-nav-label">RECENT CHATS</div><div id="chatHistoryList" class="chat-history-list" aria-label="Saved conversations"></div>
 <div class="os-spacer"></div><div class="os-profile"><span class="os-avatar">O</span><span class="os-profile-text"><b>OMNIX user</b><small>Personal workspace</small></span></div>
 </aside>
 <div class="os-main">
@@ -930,7 +930,11 @@ document.getElementById("navCreator").onclick=()=>location.href="./creator.html"
 document.getElementById("topConnectors").onclick=()=>location.href="./connectors.html";
 document.getElementById("navMemory").onclick=()=>{setOsPage("memory");memoryAction("show");};
 document.getElementById("navSettings").onclick=()=>{pageBeforeSettings = pageTitle.textContent === "Ask OMNIX" ? "chat" : pageTitle.textContent === "Memory" ? "memory" : "dashboard";setOsPage("settings");openAISettings();};
-function startNewChat(){conversation.length=0;messages.replaceChildren();welcome.style.display="none";updateWorkspaceOverview();setOsPage("chat");}
+function startNewChat(){
+  saveActiveChat();
+  conversation.length=0;messages.replaceChildren();activeChatId=null;activeChatTitle="New chat";
+  welcome.style.display="none";renderChatHistory();updateWorkspaceOverview();setOsPage("chat");
+}
 document.getElementById("navNewChat").onclick=startNewChat;document.getElementById("topNewChat").onclick=startNewChat;
 
 const input = document.getElementById("input");
@@ -938,7 +942,68 @@ const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 const send = document.getElementById("send");
 const statusLabel = document.getElementById("status");
+
 const conversation = [];
+const CHAT_HISTORY_PREFIX = "omnix_chat_history_v1:";
+let activeChatId = null;
+let activeChatTitle = "New chat";
+let chatHistory = [];
+function chatStorageKey(){
+  const uid = window.omnixFirebaseUser?.uid;
+  return uid ? CHAT_HISTORY_PREFIX + uid : null;
+}
+function loadChatHistory(){
+  const key=chatStorageKey();
+  chatHistory=[];
+  if(!key){renderChatHistory();return;}
+  try{const parsed=JSON.parse(localStorage.getItem(key)||"[]");chatHistory=Array.isArray(parsed)?parsed.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)):[];}catch{chatHistory=[];}
+  renderChatHistory();
+}
+function saveChatHistory(){
+  const key=chatStorageKey();if(!key)return;
+  try{localStorage.setItem(key,JSON.stringify(chatHistory.slice(0,100)));}catch(error){statusLabel.textContent="● CHAT STORAGE FULL";}
+  renderChatHistory();
+}
+function saveActiveChat(){
+  if(!conversation.length)return;
+  if(!activeChatId)activeChatId="chat-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+  const firstUser=conversation.find(m=>m.role==="user"&&m.content);
+  if(activeChatTitle==="New chat"&&firstUser){
+    activeChatTitle=String(firstUser.content).replace(/\\s+/g," ").trim().slice(0,48)||"New chat";
+  }
+  const entry={id:activeChatId,title:activeChatTitle,updatedAt:new Date().toISOString(),messages:conversation.map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content||"")}))};
+  const index=chatHistory.findIndex(c=>c.id===activeChatId);
+  if(index>=0)chatHistory[index]=entry;else chatHistory.unshift(entry);
+  chatHistory.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")));
+  chatHistory=chatHistory.slice(0,100);
+  saveChatHistory();
+}
+function renderChatHistory(){
+  const list=document.getElementById("chatHistoryList");if(!list)return;
+  list.replaceChildren();
+  if(!chatHistory.length){const empty=document.createElement("div");empty.className="chat-history-empty";empty.textContent="Your saved chats will appear here.";list.appendChild(empty);return;}
+  chatHistory.forEach(chat=>{
+    const row=document.createElement("div");row.className="chat-history-item";
+    const open=document.createElement("button");open.type="button";open.className="chat-history-open"+(chat.id===activeChatId?" active":"");open.textContent=chat.title||"New chat";open.title=chat.title||"New chat";open.onclick=()=>openSavedChat(chat.id);
+    const del=document.createElement("button");del.type="button";del.className="chat-history-delete";del.textContent="×";del.title="Delete chat";del.setAttribute("aria-label","Delete "+(chat.title||"chat"));del.onclick=()=>deleteSavedChat(chat.id);
+    row.append(open,del);list.appendChild(row);
+  });
+}
+function openSavedChat(id){
+  saveActiveChat();
+  const chat=chatHistory.find(c=>c.id===id);if(!chat)return;
+  activeChatId=chat.id;activeChatTitle=chat.title||"New chat";conversation.splice(0,conversation.length,...chat.messages.map(m=>({role:m.role,content:m.content})));
+  messages.replaceChildren();welcome.style.display="none";
+  conversation.forEach(m=>{const node=addMessage(m.content,m.role==="assistant"?"assistant":"user");if(m.role==="assistant")renderFormattedText(node,m.content);});
+  setOsPage("chat");renderChatHistory();updateWorkspaceOverview();
+}
+function deleteSavedChat(id){
+  if(!confirm("Delete this saved conversation?"))return;
+  chatHistory=chatHistory.filter(c=>c.id!==id);
+  if(activeChatId===id){activeChatId=null;activeChatTitle="New chat";conversation.length=0;messages.replaceChildren();welcome.style.display="none";}
+  saveChatHistory();updateWorkspaceOverview();
+}
+
 const AI_SETTINGS_KEY = "omnix_ai_provider_settings_v1";
 const defaultAISettings = { mode: "manual", provider: "gemini", fallback: false };
 function loadAISettings() {
