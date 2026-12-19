@@ -578,7 +578,10 @@ function normalizeMessages(body, fallbackMessage) {
   return contents;
 }
 
-async function callOpenAICompatible({name,url,key,model,fallbackModel="",systemInstruction,contents,headers={}}) {
+async function callOpenAICompatible({
+  name, url, key, model, fallbackModel = "", systemInstruction, contents, headers = {},
+  timeoutMs = 22000, maxTokensField = "max_tokens", extraBody = {}
+}) {
   if (!key || !model) throw new Error(name + " is not configured.");
   const messages = [
     { role: "system", content: systemInstruction },
@@ -590,28 +593,68 @@ async function callOpenAICompatible({name,url,key,model,fallbackModel="",systemI
   const models = [model];
   if (fallbackModel && fallbackModel !== model) models.push(fallbackModel);
   let lastError = "";
+
   for (let index = 0; index < models.length; index++) {
     const activeModel = models[index];
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key, ...headers },
-      body: JSON.stringify({ model: activeModel, messages, temperature: 0.7, max_tokens: 1600 }),
-      signal: AbortSignal.timeout(22000)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      lastError = name + " returned HTTP " + response.status + ": " + String(data?.error?.message || data?.message || "request failed").slice(0, 240);
-      const toolConflict = /tool choice is none.*model called a tool|model called a tool.*tool choice is none/i.test(lastError);
-      if (index + 1 < models.length && toolConflict) continue;
-      throw new Error(lastError);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let response;
+      let data = {};
+      try {
+        const requestBody = {
+          model: activeModel,
+          messages,
+          temperature: 0.7,
+          [maxTokensField]: 1600,
+          ...extraBody
+        };
+        response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key, ...headers },
+          body: JSON.stringify(requestBody),
+          signal: AbortSignal.timeout(timeoutMs)
+        });
+        data = await response.json().catch(() => ({}));
+      } catch (error) {
+        lastError = name + " network/timeout error: " + String(error?.message || error).slice(0, 240);
+        if (attempt === 0) {
+          await wait(350);
+          continue;
+        }
+        throw new Error(lastError);
+      }
+
+      if (!response.ok) {
+        lastError = name + " returned HTTP " + response.status + ": " +
+          String(data?.error?.message || data?.message || "request failed").slice(0, 240);
+        const toolConflict = /tool choice is none.*model called a tool|model called a tool.*tool choice is none/i.test(lastError);
+        if (index + 1 < models.length && toolConflict) break;
+        if ([408, 500, 502, 503, 504].includes(response.status) && attempt === 0) {
+          await wait(350);
+          continue;
+        }
+        throw new Error(lastError);
+      }
+
+      const answer = String(data?.choices?.[0]?.message?.content || "").trim();
+      if (!answer) {
+        lastError = name + " returned no text.";
+        if (attempt === 0) {
+          await wait(250);
+          continue;
+        }
+        throw new Error(lastError);
+      }
+      return {
+        ok: true,
+        answer,
+        model: name.toLowerCase() + ":" + activeModel,
+        provider: name.toLowerCase(),
+        fallback: index > 0
+      };
     }
-    const answer = String(data?.choices?.[0]?.message?.content || "").trim();
-    if (!answer) throw new Error(name + " returned no text.");
-    return { ok: true, answer, model: name.toLowerCase() + ":" + activeModel, provider: name.toLowerCase(), fallback: index > 0 };
   }
   throw new Error(lastError || name + " request failed.");
 }
-
 async function callCohere({key,model,systemInstruction,contents}) {
   if (!key || !model) throw new Error("Cohere is not configured.");
   const messages = [
@@ -634,11 +677,16 @@ async function callCohere({key,model,systemInstruction,contents}) {
   return { ok: true, answer, model: "cohere:" + model, provider: "cohere" };
 }
 
-async function callConfiguredProvider(provider, env, systemInstruction, contents) {
+async function callConfiguredProvider(provider, env, systemInstruction, contents, thinkingLevel = "low") {
   if (provider === "groq") return callOpenAICompatible({
     name: "Groq", url: "https://api.groq.com/openai/v1/chat/completions",
     key: env.GROQ_API_KEY, model: "openai/gpt-oss-20b",
-    systemInstruction, contents
+    systemInstruction, contents,
+    maxTokensField: "max_completion_tokens",
+    extraBody: {
+      include_reasoning: false,
+      reasoning_effort: thinkingLevel === "high" ? "high" : "low"
+    }
   });
   if (provider === "openrouter") {
     const model = env.OPENROUTER_FREE_MODEL || "nvidia/nemotron-3.5-lightning:free";
@@ -674,7 +722,7 @@ async function callAIProviderRouter({mode,provider,env,systemInstruction,content
         if (!result.ok) throw new Error(result.message || result.fallbackError || "Cloudflare AI failed.");
         return { ...result, provider: "cloudflare" };
       }
-      const result = await callConfiguredProvider(candidate,env,systemInstruction,contents);
+      const result = await callConfiguredProvider(candidate,env,systemInstruction,contents,thinkingLevel);
       return result;
     } catch (error) {
       const detail = String(error?.message || error).slice(0,240);
@@ -990,7 +1038,10 @@ export default {
           reply: list.length
             ? "Here's what I remember:\n" + list.map(row => "- " + (row.memory === "I am your creator" ? "You told me that you're my creator." : normalizeMemoryFact(row.memory))).join("\n")
             : "I don't have any saved personal memories yet. Say “Remember that …” to save one.",
-          memories: list
+          memories: list,
+          provider: "omnix-system",
+          model: "omnix-memory",
+          systemReply: true
         });
       }
 
@@ -1000,7 +1051,12 @@ export default {
           .prepare("DELETE FROM memories WHERE user_id = ?")
           .bind(userId)
           .run();
-        return json({ reply: "Done. I've deleted the saved memories associated with this signed-in account." });
+        return json({
+          reply: "Done. I've deleted the saved memories associated with this signed-in account.",
+          provider: "omnix-system",
+          model: "omnix-memory",
+          systemReply: true
+        });
       }
 
       // Only explicit memory requests are stored.
@@ -1026,7 +1082,10 @@ export default {
         return json({
           reply: memory === "The signed-in user says they are OMNIX's creator."
             ? "Got it — I'll remember that you're my creator."
-            : "Got it — I've saved that in OMNIX's persistent memory for your signed-in account."
+            : "Got it — I've saved that in OMNIX's persistent memory for your signed-in account.",
+          provider: "omnix-system",
+          model: "omnix-memory",
+          systemReply: true
         });
       }
 
