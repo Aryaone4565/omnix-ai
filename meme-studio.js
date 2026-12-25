@@ -7,15 +7,15 @@ const canvas=$("canvas"),ctx=canvas.getContext("2d");
 const say=(message,kind="")=>{$("status").textContent=message;$("status").className="status "+kind;};
 const sayRender=(message,kind="")=>{$("renderStatus").textContent=message;$("renderStatus").className="status "+kind;};
 const safe=(value,max=200)=>String(value||"").slice(0,max);
-function addAsset(src,name,license="User supplied",credit=""){
+function addAsset(src,name,license="User supplied",credit="",sourceUrl="",licenseUrl=""){
  const img=new Image();img.crossOrigin="anonymous";
- img.onload=()=>{assets.push({src,name,license,credit,img});renderAssets();drawPreview();say("Added "+name+".");};
+ img.onload=()=>{assets.push({src,name,license,credit,sourceUrl,licenseUrl,img});renderAssets();drawPreview();say("Added "+name+".");};
  img.onerror=()=>say("Could not load "+name+". Try another image or a local upload.","warn");
  img.src=src;
 }
 function renderAssets(){
  const root=$("assets");root.replaceChildren();
- assets.forEach((a,i)=>{const card=document.createElement("div");card.className="asset";const img=document.createElement("img");img.src=a.src;img.alt=a.name;const info=document.createElement("small");info.textContent=a.name+" · "+a.license;const remove=document.createElement("button");remove.className="btn";remove.textContent="Remove";remove.onclick=()=>{assets.splice(i,1);renderAssets();drawPreview();};card.append(img,info,remove);root.append(card);});
+ assets.forEach((a,i)=>{const card=document.createElement("div");card.className="asset";const img=document.createElement("img");img.src=a.src;img.alt=a.name;const info=document.createElement("small");info.textContent=a.name+" · "+a.license+(a.credit?" · "+a.credit.replace(/<[^>]*>/g," ").slice(0,90):"");const remove=document.createElement("button");remove.className="btn";remove.textContent="Remove";remove.onclick=()=>{assets.splice(i,1);renderAssets();drawPreview();};card.append(img,info,remove);root.append(card);});
 }
 $("files").addEventListener("change",e=>{
  for(const file of Array.from(e.target.files||[]).slice(0,8)){
@@ -59,9 +59,9 @@ $("searchImages").onclick=async()=>{
   const url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent("filetype:bitmap "+query)+"&gsrnamespace=6&gsrlimit=9&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&format=json&origin=*";
   const res=await fetch(url);if(!res.ok)throw new Error("Commons search returned HTTP "+res.status);
   const data=await res.json();const pages=Object.values(data.query?.pages||{});
-  searchHits=pages.map(p=>{const info=p.imageinfo?.[0]||{},meta=info.extmetadata||{};return {title:p.title,url:info.thumburl||info.url,license:meta.LicenseShortName?.value||"Licence not stated",licenseUrl:meta.LicenseUrl?.value||"",artist:meta.Artist?.value||"",credit:meta.Credit?.value||""};}).filter(x=>x.url);
+  searchHits=pages.map(p=>{const info=p.imageinfo?.[0]||{},meta=info.extmetadata||{};return {title:p.title,url:info.thumburl||info.url,license:meta.LicenseShortName?.value||"Licence not stated",licenseUrl:meta.LicenseUrl?.value||"",artist:meta.Artist?.value||"",credit:meta.Credit?.value||"",sourceUrl:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))};}).filter(x=>x.url);
   const root=$("searchResults");root.replaceChildren();
-  searchHits.forEach((hit,i)=>{const card=document.createElement("div");card.className="result";const img=document.createElement("img");img.loading="lazy";img.src=hit.url;img.alt=hit.title;const info=document.createElement("div");const name=document.createElement("small");name.textContent=hit.title.replace(/^File:/,"");const lic=document.createElement("small");lic.textContent="Licence: "+hit.license;const btn=document.createElement("button");btn.className="btn";btn.textContent="Use image";btn.onclick=()=>addAsset(hit.url,hit.title.replace(/^File:/,""),hit.license,hit.artist);info.append(name,lic,btn);card.append(img,info);root.append(card);});
+  searchHits.forEach((hit,i)=>{const card=document.createElement("div");card.className="result";const img=document.createElement("img");img.loading="lazy";img.src=hit.url;img.alt=hit.title;const info=document.createElement("div");const name=document.createElement("small");name.textContent=hit.title.replace(/^File:/,"");const lic=document.createElement("small");lic.textContent="Licence: "+hit.license;const btn=document.createElement("button");btn.className="btn";btn.textContent="Use image";btn.onclick=()=>addAsset(hit.url,hit.title.replace(/^File:/,""),hit.license,hit.artist,hit.sourceUrl,hit.licenseUrl);info.append(name,lic,btn);card.append(img,info);root.append(card);});
   say(searchHits.length?"Found "+searchHits.length+" Commons images. Check each licence before publishing.":"No matching Commons images found.",searchHits.length?"good":"warn");
  }catch(e){say("Image search failed: "+e.message,"warn");}
  finally{button.disabled=false;}
@@ -77,11 +77,21 @@ $("aiWrite").onclick=async()=>{
  const btn=$("aiWrite");btn.disabled=true;say("OMNIX is writing caption and YouTube details…");
  try{
   const token=await window.omnixMemeAuth.getToken();
-  const prompt="You are OMNIX Meme Studio. Create original, concise, funny, relatable meme copy for a YouTube Short. Topic: "+topic+". Existing caption: "+caption+". Ending: "+$("ending").value+". Format: "+mode+". Return ONLY valid JSON with keys caption, ending, title, description, hashtags, tags. Caption should be punchy and readable on a phone. Title max 85 characters. Description 1-2 short sentences. Hashtags 3-5 relevant hashtags including #Shorts. Tags as comma-separated text. Avoid copyrighted quotes, slurs, harassment, and jokes targeting protected traits.";
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({message:prompt,aiSettings:{provider:"gemini"}}),cache:"no-store"});
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"OMNIX AI request failed.");
+  if(!assets.length)throw new Error("Add at least one photo so OMNIX can understand the image.");
+  const prompt="Create original, concise, funny, relatable meme copy for a YouTube Short using the visible image content. Topic/context from the user: "+topic+". Existing caption idea: "+caption+". Ending idea: "+$("ending").value+". Format: "+mode+". Return ONLY valid JSON with keys caption, ending, title, description, hashtags, tags. Caption should be punchy and readable on a phone. Title max 85 characters. Description 1-2 short sentences. Hashtags 3-5 relevant hashtags including #Shorts. Tags as comma-separated text. Avoid copyrighted quotes, slurs, harassment, and jokes targeting protected traits.";
+  const images=await Promise.all(assets.slice(0,4).map(async asset=>{
+   const temp=document.createElement("canvas"),max=768,scale=Math.min(1,max/Math.max(asset.img.naturalWidth,asset.img.naturalHeight));
+   temp.width=Math.max(1,Math.round(asset.img.naturalWidth*scale));temp.height=Math.max(1,Math.round(asset.img.naturalHeight*scale));
+   const c=temp.getContext("2d");c.drawImage(asset.img,0,0,temp.width,temp.height);
+   const dataUrl=temp.toDataURL("image/jpeg",.76);
+   return {mimeType:"image/jpeg",data:dataUrl.split(",")[1]};
+  }));
+  const response=await fetch(API_URL+"/meme/analyze",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({prompt,images}),cache:"no-store"});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"OMNIX image analysis failed.");
   const result=parseJson(data.reply);
   $("caption").value=safe(result.caption,500);$("ending").value=safe(result.ending,160);$("title").value=safe(result.title,100);$("description").value=safe(result.description,2000);$("hashtags").value=safe(result.hashtags,300);$("tags").value=safe(result.tags,500);
+  const credits=assets.filter(a=>a.sourceUrl).map(a=>a.name+" — "+(a.credit||"creator not listed")+", "+a.license+"; "+a.sourceUrl+(a.licenseUrl?" · licence: "+a.licenseUrl:""));
+  if(credits.length)$("description").value+="\n\nImage credits / licence details (verify before publishing):\n"+credits.join("\n");
   drawPreview();say("OMNIX prepared your caption and YouTube metadata. Review and edit before use.","good");
  }catch(e){say(e.message,"warn");}
  finally{btn.disabled=false;}
