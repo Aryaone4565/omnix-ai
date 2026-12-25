@@ -192,13 +192,8 @@ $("uploadYouTube").onclick=async()=>{
  try{
   const token=await window.omnixMemeAuth.getToken();
   const tags=$("tags").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);
-  const credits=assets.filter(a=>a.sourceUrl).map(a=>[a.name,a.credit||"creator not listed",a.license,a.sourceUrl,a.licenseUrl].filter(Boolean).join(" · "));\n  const finalDescription=$("description").value+"
-
-"+$("hashtags").value+(credits.length?"
-
-Image credits and licence details (verify before publishing):
-"+credits.join("
-"):"");\n  const start=await fetch(API_URL+"/youtube/upload/start",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({title,description:finalDescription,tags,mimeType:renderBlob.type||"video/webm",size:renderBlob.size,privacyStatus:$("privacyStatus").value,madeForKids:$("madeForKids").value==="true"})});
+  const finalDescription=$("description").value+"\\n\\n"+$("hashtags").value;
+  const start=await fetch(API_URL+"/youtube/upload/start",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({title,description:finalDescription,tags,mimeType:renderBlob.type||"video/webm",size:renderBlob.size,privacyStatus:$("privacyStatus").value,madeForKids:$("madeForKids").value==="true"})});
   const session=await start.json();if(!start.ok)throw new Error(session.error||"Could not start upload.");
   $("uploadStatus").textContent="Uploading video to YouTube… Keep this page open.";
   const uploaded=await fetch(session.uploadUrl,{method:"PUT",headers:{"Content-Type":renderBlob.type||"video/webm"},body:renderBlob});
