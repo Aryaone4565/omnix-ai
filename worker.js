@@ -804,8 +804,19 @@ async function callGemini(systemInstruction, contents, apiKey, cloudflareAI, ski
 const YOUTUBE_REDIRECT_URI = "https://omnix-brain.aryaone4565.workers.dev/youtube/oauth/callback";
 const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.upload";
 function b64url(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
-async function youtubeKey(secret){if(!secret||secret.length<32)throw new Error("YOUTUBE_OAUTH_STATE_SECRET must be at least 32 characters.");const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret));return crypto.subtle.importKey("raw",d,{name:"AES-GCM"},false,["encrypt"]);}
+async function youtubeKey(secret){if(!secret||secret.length<32)throw new Error("YOUTUBE_OAUTH_STATE_SECRET must be at least 32 characters.");const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret));return crypto.subtle.importKey("raw",d,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
 async function storeEncryptedRefreshToken(token,secret){const key=await youtubeKey(secret);const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(token));return{iv:b64url(iv),cipher:b64url(new Uint8Array(cipher))};}
+function fromB64url(value){const normalized=value.replace(/-/g,"+").replace(/_/g,"/");const padded=normalized+"=".repeat((4-normalized.length%4)%4);const binary=atob(padded);return Uint8Array.from(binary,c=>c.charCodeAt(0));}
+async function decryptRefreshToken(record,secret){const key=await youtubeKey(secret);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64url(record.token_iv)},key,fromB64url(record.encrypted_refresh_token));return new TextDecoder().decode(plain);}
+async function getYouTubeAccessToken(env,userId){
+ const record=await env.OMNIX_DB.prepare("SELECT encrypted_refresh_token,token_iv FROM youtube_connections WHERE user_id=?").bind(userId).first();
+ if(!record)throw new Error("Connect your YouTube channel first.");
+ const refresh=await decryptRefreshToken(record,env.YOUTUBE_OAUTH_STATE_SECRET);
+ const response=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:env.YOUTUBE_CLIENT_ID,client_secret:env.YOUTUBE_CLIENT_SECRET,refresh_token:refresh,grant_type:"refresh_token"}),signal:AbortSignal.timeout(12000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.access_token)throw new Error("Google could not refresh the YouTube connection. Reconnect your channel.");
+ return data.access_token;
+}
 async function startYouTubeOAuth(env,user){
  if(!env.YOUTUBE_CLIENT_ID||!env.YOUTUBE_CLIENT_SECRET||!env.YOUTUBE_OAUTH_STATE_SECRET||!env.OMNIX_DB)return json({error:"YouTube OAuth configuration or OMNIX_DB is missing."},503);
  await env.OMNIX_DB.prepare("CREATE TABLE IF NOT EXISTS youtube_oauth_states (state_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
@@ -914,6 +925,36 @@ export default {
       if (request.method !== "POST") return json({error:"Method not allowed."},405);
       try { return await startYouTubeOAuth(env, authenticatedUser); }
       catch (error) { console.error("YouTube OAuth start error:",String(error?.message||error).slice(0,180)); return json({error:"Could not start YouTube authorization. Check Worker logs."},500); }
+    }
+
+    if (url.pathname === "/youtube/status") {
+      const connected = await env.OMNIX_DB.prepare("SELECT scope,connected_at FROM youtube_connections WHERE user_id=?").bind(authenticatedUser.uid).first();
+      return json({connected:Boolean(connected),scope:connected?.scope||"",connectedAt:connected?.connected_at||null});
+    }
+
+    if (url.pathname === "/youtube/upload/start") {
+      if (request.method !== "POST") return json({error:"Method not allowed."},405);
+      let body;
+      try { body = await request.json(); } catch { return json({error:"Send valid JSON."},400); }
+      const title=typeof body.title==="string"?body.title.trim().slice(0,100):"";
+      const description=typeof body.description==="string"?body.description.slice(0,5000):"";
+      const tags=Array.isArray(body.tags)?body.tags.filter(x=>typeof x==="string").slice(0,20).map(x=>x.slice(0,30)):[];
+      const mime=typeof body.mimeType==="string"?body.mimeType:"video/webm";
+      const size=Number(body.size||0);
+      const privacy=["private","unlisted","public"].includes(body.privacyStatus)?body.privacyStatus:"private";
+      if(!title)return json({error:"A video title is required."},400);
+      if(!/^video\/[A-Za-z0-9.+-]+$/.test(mime)||!Number.isFinite(size)||size<1||size>100*1024*1024)return json({error:"Choose a video under 100 MB in a supported video format."},400);
+      try {
+        const accessToken=await getYouTubeAccessToken(env,authenticatedUser.uid);
+        const metadata={snippet:{title,description,tags,categoryId:"23"},status:{privacyStatus:privacy,selfDeclaredMadeForKids:false}};
+        const init=await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",{method:"POST",headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":String(size),"X-Upload-Content-Type":mime},body:JSON.stringify(metadata),signal:AbortSignal.timeout(20000)});
+        if(!init.ok){const detail=await init.text();console.error("YouTube upload session error",init.status,detail.slice(0,300));return json({error:"YouTube could not start the upload session. Check Google OAuth permissions and API configuration.",upstreamStatus:init.status},502);}
+        const uploadUrl=init.headers.get("Location");
+        if(!uploadUrl||!uploadUrl.startsWith("https://www.googleapis.com/upload/youtube/"))return json({error:"YouTube did not return a valid resumable upload URL."},502);
+        return json({uploadUrl,privacyStatus:privacy,expiresIn:3600});
+      } catch(error) {
+        return json({error:String(error?.message||error).slice(0,240)},400);
+      }
     }
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
