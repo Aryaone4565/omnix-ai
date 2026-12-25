@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5">
+<title>OMNIX · Meme Studio</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f5;--paper:#fff;--ink:#191919;--muted:#777;--line:#e8e8e4;--accent:#b56a3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fffffff0;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:.16em}.mark{display:grid;place-items:center;width:31px;height:31px;background:#191919;color:#fff;border-radius:9px;font-size:17px}
+a{color:inherit;text-decoration:none}.back,.btn{border:1px solid var(--line);background:#fff;color:#333;border-radius:9px;padding:9px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}.btn.primary{background:#191919;color:#fff;border-color:#191919}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{width:min(1160px,100%);margin:auto;padding:22px 14px 45px}.hero{margin:4px 0 19px}.eyebrow{font-size:9px;letter-spacing:.17em;font-weight:800;color:#999}.hero h1{font-size:clamp(29px,5vw,42px);letter-spacing:-.05em;line-height:1.08;margin:8px 0}.hero p{max-width:650px;color:#777;font-size:12px;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:13px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 2px 8px #00000005}.panel h2{font-size:13px;margin:0 0 12px}.section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.section:first-of-type{margin-top:0;padding-top:0;border:0}
+.label{display:block;font-size:10px;font-weight:750;color:#555;margin:11px 0 5px}.field,select,textarea{width:100%;border:1px solid #e5e5e1;border-radius:8px;padding:10px 11px;background:#fff;color:#222;font:inherit;font-size:12px;outline:none}.field:focus,textarea:focus,select:focus{border-color:#c79b7c;box-shadow:0 0 0 3px #b56a3b12}textarea{min-height:72px;resize:vertical}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mode{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;text-align:left;cursor:pointer}.mode.active{border-color:#c99b7b;background:#fff8f2}.mode b{display:block;font-size:12px}.mode small{display:block;color:#888;font-size:10px;margin-top:4px}
+.drop{border:1px dashed #cfcfc8;border-radius:10px;padding:13px;background:#fcfcfb;text-align:center}.drop input{display:block;width:100%;margin-top:8px;font-size:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}
+.asset-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.asset{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fafaf8}.asset img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.asset small{display:block;padding:6px;font-size:9px;color:#666;overflow-wrap:anywhere}.asset button{margin:0 6px 6px;padding:5px 7px;font-size:9px}
+.search-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.result{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fafaf8}.result img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.result div{padding:6px}.result small{display:block;color:#666;font-size:9px;line-height:1.35}.result button{margin-top:5px;padding:5px 7px;font-size:9px}
+.muted{font-size:10px;color:#888;line-height:1.55}.status{margin-top:10px;padding:10px 12px;border:1px solid #e5e5df;background:#fafaf8;border-radius:9px;font-size:11px;color:#555;min-height:38px}.status.good{background:#f4faf6;border-color:#dcece0;color:#47765e}.status.warn{background:#fff9f2;border-color:#f0e0d1;color:#865a36}
+.preview-wrap{background:#f4f4f1;border:1px solid var(--line);border-radius:11px;padding:10px}.preview{display:block;width:min(100%,360px);height:auto;aspect-ratio:9/16;object-fit:contain;margin:auto;background:#111;border-radius:7px}.preview-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.preview-actions .btn{flex:1}
+.metadata{display:grid;gap:7px}.meta-field{background:#fafaf8;border:1px solid var(--line);border-radius:8px;padding:9px}.meta-field b{display:block;font-size:9px;color:#999;letter-spacing:.08em;margin-bottom:4px}.meta-field span{font-size:11px;overflow-wrap:anywhere}
+.footer-note{text-align:center;color:#999;font-size:9px;margin-top:20px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{padding:14px}}
+@media(max-width:390px){main{padding:17px 10px 35px}.panel{padding:12px}.modes{grid-template-columns:1fr}.asset-list,.search-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark">✳</span><span>OMNIX</span><span style="font-size:9px;color:#999;letter-spacing:.12em">MEME STUDIO</span></div><a class="back" href="./index.html">← OMNIX</a></header>
+<main>
+<section class="hero"><div class="eyebrow">OMNIX WORKSPACE / CREATOR TOOLS</div><h1>Make the meme.<br><span style="color:var(--accent)">Own the punchline.</span></h1><p>Create animated single-photo memes or multi-photo slideshows. Add your own images or search Wikimedia Commons for media with visible reuse information.</p></section>
+<div class="layout">
+<section class="panel">
+<div class="section"><h2>1 · Choose a format</h2><div class="modes"><button class="mode active" data-mode="animated"><b>▣ Animated photo meme</b><small>One photo with a gentle zoom and caption.</small></button><button class="mode" data-mode="slideshow"><b>▤ Meme slideshow</b><small>Multiple photos with timed captions.</small></button></div></div>
+<div class="section"><h2>2 · Add photos</h2><label class="drop">Choose photos from your device<input id="files" type="file" accept="image/*" multiple></label><p class="muted">Your uploaded photos are processed locally in this browser. They are not sent to OMNIX's server by this editor.</p><div id="assets" class="asset-list"></div></div>
+<div class="section"><h2>Or find reusable images online</h2><div class="row"><input id="searchQuery" class="field grow" maxlength="100" placeholder="Search e.g. exam stress, sleepy cat"><button class="btn" id="searchImages">Search Commons</button></div><p class="muted">Search uses Wikimedia Commons and displays the available licence/credit details. Check each item's terms before publishing. Avoid downloading/reposting random social-media memes without permission.</p><div id="searchResults" class="search-results"></div></div>
+<div class="section"><h2>3 · Write the joke</h2><label class="label" for="topic">What is the meme about?</label><input id="topic" class="field" maxlength="300" placeholder="Example: When the teacher says the test is easy">
+<label class="label" for="caption">Main caption</label><textarea id="caption" placeholder="POV: You studied everything except the chapter in the test"></textarea>
+<label class="label" for="ending">Optional ending / punchline</label><input id="ending" class="field" maxlength="160" placeholder="The chapter: 1 · Me: 0">
+<div class="row" style="margin-top:12px"><button class="btn primary" id="aiWrite">✦ Ask OMNIX for captions + metadata</button><button class="btn" id="saveDraft">Save draft</button></div><div id="status" class="status" role="status" aria-live="polite">Ready. Add at least one photo to start.</div>
+</div>
+<div class="section"><h2>4 · YouTube details</h2><label class="label" for="title">Title</label><input id="title" class="field" maxlength="100" placeholder="A short, catchy title">
+<label class="label" for="description">Description</label><textarea id="description" placeholder="Short description and context"></textarea>
+<label class="label" for="hashtags">Hashtags</label><input id="hashtags" class="field" placeholder="#shorts #memes #relatable">
+<label class="label" for="tags">Tags (comma separated)</label><input id="tags" class="field" placeholder="memes, relatable, funny shorts">
+</div>
+</section>
+<aside class="panel">
+<h2>Live preview · 9:16</h2><div class="preview-wrap"><canvas id="canvas" class="preview" width="540" height="960"></canvas><div class="preview-actions"><button class="btn" id="refreshPreview">Refresh preview</button><button class="btn primary" id="exportVideo">Render Short</button></div></div>
+<p class="muted">Rendering happens on your device. The first version exports a WebM video; no paid video-generation API is required for this basic photo animation.</p>
+<div id="renderStatus" class="status">No video rendered yet.</div><div id="downloadArea" style="margin-top:10px"></div>
+<div class="section"><h2>Publishing checklist</h2><div class="metadata"><div class="meta-field"><b>FORMAT</b><span>Vertical 9:16 · target 6–15 seconds</span></div><div class="meta-field"><b>IMAGE RIGHTS</b><span>Use your own images or confirm the displayed licence and attribution requirements.</span></div><div class="meta-field"><b>UPLOAD</b><span>Preview → your approval → Creator Studio upload. Nothing publishes automatically.</span></div></div><div class="preview-actions"><a class="btn primary" href="./creator.html">Continue to Creator Studio →</a><button class="btn" id="copyMetadata">Copy YouTube details</button></div></div>
+<div class="section"><h2>AI connection</h2><p class="muted">OMNIX uses your existing signed-in account and Gemini-first Worker to draft captions and metadata. If you are not signed in, open the main OMNIX dashboard first.</p><div id="authStatus" class="status">Checking OMNIX sign-in…</div></div>
+</aside>
+</div>
+<div class="footer-note">OMNIX Meme Studio · Browser-side rendering · User approval required before publishing</div>
+</main>
+<script src="./meme-studio.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyAMqeYuoMQT99usNPVSQx_tjNBGokhDj_c",authDomain:"omnix-ai-4565.firebaseapp.com",projectId:"omnix-ai-4565",storageBucket:"omnix-ai-4565.firebasestorage.app",messagingSenderId:"60865483812",appId:"1:60865483812:web:ca30227b5fa4ea8a1574b1"});
+const auth=getAuth(app);
+window.omnixMemeAuth={user:null,getToken:async()=>{if(!auth.currentUser)throw new Error("Sign in to OMNIX first.");return auth.currentUser.getIdToken();}};
+onAuthStateChanged(auth,user=>{window.omnixMemeAuth.user=user;const el=document.getElementById("authStatus");el.textContent=user?"Signed in · AI metadata is available.":"Not signed in · Open OMNIX, sign in, then return here.";el.className="status "+(user?"good":"warn");});
+</script>
+</body>
+</html>
