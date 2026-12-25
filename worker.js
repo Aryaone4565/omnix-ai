@@ -928,6 +928,7 @@ export default {
     }
 
     if (url.pathname === "/youtube/status") {
+      await env.OMNIX_DB.prepare("CREATE TABLE IF NOT EXISTS youtube_connections (user_id TEXT PRIMARY KEY, encrypted_refresh_token TEXT NOT NULL, token_iv TEXT NOT NULL, scope TEXT NOT NULL, connected_at TEXT NOT NULL)").run();
       const connected = await env.OMNIX_DB.prepare("SELECT scope,connected_at FROM youtube_connections WHERE user_id=?").bind(authenticatedUser.uid).first();
       return json({connected:Boolean(connected),scope:connected?.scope||"",connectedAt:connected?.connected_at||null});
     }
