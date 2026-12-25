@@ -948,6 +948,40 @@ export default {
       });
     }
 
+    if (url.pathname === "/meme/analyze") {
+      const uploadLength = Number(request.headers.get("Content-Length") || "0");
+      if (uploadLength > 6_500_000) return json({ error: "Meme image request is too large. Use fewer or smaller photos." }, 413);
+      let memeBody;
+      try { memeBody = await request.json(); }
+      catch { return json({ error: "Send valid JSON for meme analysis." }, 400); }
+      const images = Array.isArray(memeBody.images) ? memeBody.images.slice(0, 4) : [];
+      const prompt = typeof memeBody.prompt === "string" ? memeBody.prompt.trim().slice(0, 2_000) : "";
+      if (!images.length) return json({ error: "Add at least one photo for OMNIX to analyse." }, 400);
+      if (!prompt) return json({ error: "Add a topic or context for the meme." }, 400);
+      if (!env.GEMINI_API_KEY) return json({ error: "Gemini is not configured on the OMNIX Worker." }, 503);
+      const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+      let totalImageChars = 0;
+      const imageParts = [];
+      for (const item of images) {
+        const mime = String(item?.mimeType || "").toLowerCase();
+        const data = String(item?.data || "");
+        totalImageChars += data.length;
+        if (!allowedTypes.has(mime) || !/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length > 1_450_000) {
+          return json({ error: "An image is invalid or too large. Try a smaller JPEG, PNG or WebP." }, 400);
+        }
+        imageParts.push({ inline_data: { mime_type: mime, data } });
+      }
+      if (totalImageChars > 5_600_000) return json({ error: "Combined photos are too large. Use up to four smaller images." }, 413);
+      const quota = await consumeDailyQuota(env.OMNIX_DB, authenticatedUser.uid);
+      if (!quota.trackingAvailable) return json({ error: "OMNIX usage protection is temporarily unavailable." }, 503);
+      if (!quota.userAllowed || !quota.geminiAllowed) return json({ error: "The OMNIX AI daily safety quota has been reached. Try again later." }, 429);
+      const systemInstruction = "You are OMNIX Meme Studio. Analyse only the visible contents of the supplied image or images. Do not identify people, infer sensitive traits, or invent unseen context. Create original, friendly, relatable humour. Avoid slurs, harassment, sexual content, dangerous challenges, and copyrighted quotes. Return only valid JSON with keys caption, ending, title, description, hashtags, tags. Caption should be punchy and phone-readable; title under 90 characters; description 1-2 short sentences; hashtags 3-5 relevant tags including #Shorts; tags as comma-separated text. If the images do not support a joke, say so briefly in caption and make a gentle, non-targeted suggestion.";
+      const contents = [{ role: "user", parts: [{ text: prompt }, ...imageParts] }];
+      const result = await callGemini(systemInstruction, contents, env.GEMINI_API_KEY, null, false, "low", false);
+      if (!result.ok) return json({ error: result.message || "Gemini could not analyse these photos.", upstreamStatus: result.upstreamStatus }, 502);
+      return json({ reply: result.answer, model: result.model, provider: "gemini", imageCount: images.length });
+    }
+
     const contentLength = Number(request.headers.get("Content-Length") || "0");
     if (contentLength > 64_000) return json({ error: "Request is too large." }, 413);
     if (!env.GEMINI_API_KEY && !env.AI && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.COHERE_API_KEY) return json({ error: "No AI provider is configured. Add an eligible provider secret or the Cloudflare Workers AI binding." }, 500);
