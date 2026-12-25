@@ -78,7 +78,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 const app=initializeApp({apiKey:"AIzaSyAMqeYuoMQT99usNPVSQx_tjNBGokhDj_c",authDomain:"omnix-ai-4565.firebaseapp.com",projectId:"omnix-ai-4565",storageBucket:"omnix-ai-4565.firebasestorage.app",messagingSenderId:"60865483812",appId:"1:60865483812:web:ca30227b5fa4ea8a1574b1"});
 const auth=getAuth(app);
 window.omnixMemeAuth={user:null,getToken:async()=>{if(!auth.currentUser)throw new Error("Sign in to OMNIX first.");return auth.currentUser.getIdToken();}};
-onAuthStateChanged(auth,user=>{window.omnixMemeAuth.user=user;const el=document.getElementById("authStatus");el.textContent=user?"Signed in · AI metadata is available.":"Not signed in · Open OMNIX, sign in, then return here.";el.className="status "+(user?"good":"warn");});
+onAuthStateChanged(auth,user=>{window.omnixMemeAuth.user=user;const el=document.getElementById("authStatus");el.textContent=user?"Signed in to OMNIX.":"Not signed in · Open OMNIX, sign in, then return here.";el.className="status "+(user?"good":"warn");if(window.omnixMemeOnAuthChanged)window.omnixMemeOnAuthChanged(user);});
 </script>
 </body>
 </html>
