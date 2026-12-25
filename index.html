@@ -919,7 +919,8 @@ footer{order:1;background:#fff;border-bottom:1px solid var(--line);border-top:0;
 </head>
 <body>
 <div class="os-shell">
-<aside class="os-sidebar">
+<div id="omnixDrawerBackdrop" onclick="toggleOmnixSidebar(false)" aria-hidden="true"></div>
+<aside class="os-sidebar" id="omnixSidebar" aria-label="OMNIX navigation">
 <div class="os-brand"><span class="os-mark">✳</span><span class="os-brand-name">OMNIX</span></div>
 <div class="os-workspace"><span class="os-avatar">O</span><span><b>Personal workspace</b><small>AI OS · PRIVATE</small></span></div>
 <div class="os-nav-label">WORKSPACE</div><nav class="os-nav">
