@@ -843,7 +843,7 @@ async function youtubeOAuthCallback(request,env){
  if(!resp.ok||!data.refresh_token){console.error("YouTube token exchange failed",resp.status,String(data.error||"refresh token missing").slice(0,160));return new Response("Google did not provide a refresh token. Ask the channel owner to retry consent.",{status:400});}
  const enc=await storeEncryptedRefreshToken(data.refresh_token,env.YOUTUBE_OAUTH_STATE_SECRET);
  await env.OMNIX_DB.prepare("INSERT INTO youtube_connections (user_id,encrypted_refresh_token,token_iv,scope,connected_at) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET encrypted_refresh_token=excluded.encrypted_refresh_token,token_iv=excluded.token_iv,scope=excluded.scope,connected_at=excluded.connected_at").bind(rec.user_id,enc.cipher,enc.iv,String(data.scope||YOUTUBE_SCOPE),new Date().toISOString()).run();
- return new Response("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>OMNIX connected</title><main style='font:16px system-ui;max-width:520px;margin:12vh auto;padding:24px'><h1>YouTube connected</h1><p>Authorization was securely saved. Return to OMNIX Creator Studio. Uploading is not enabled yet.</p></main>",{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+ return new Response("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>OMNIX connected</title><main style='font:16px system-ui;max-width:520px;margin:12vh auto;padding:24px'><h1>YouTube connected</h1><p>Your channel authorization was securely saved. Return to OMNIX Meme Studio to review and upload a video.<p><a href=\'https://aryaone4565.github.io/omnix-ai/meme-studio.html?youtube=connected\'>Open OMNIX Meme Studio</a></p></main>",{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
 }
 
 export default {
@@ -942,11 +942,12 @@ export default {
       const mime=typeof body.mimeType==="string"?body.mimeType:"video/webm";
       const size=Number(body.size||0);
       const privacy=["private","unlisted","public"].includes(body.privacyStatus)?body.privacyStatus:"private";
+      if (typeof body.madeForKids !== "boolean") return json({error:"Choose whether this video is made for kids."},400);
       if(!title)return json({error:"A video title is required."},400);
       if(!/^video\/[A-Za-z0-9.+-]+$/.test(mime)||!Number.isFinite(size)||size<1||size>100*1024*1024)return json({error:"Choose a video under 100 MB in a supported video format."},400);
       try {
         const accessToken=await getYouTubeAccessToken(env,authenticatedUser.uid);
-        const metadata={snippet:{title,description,tags,categoryId:"23"},status:{privacyStatus:privacy,selfDeclaredMadeForKids:false}};
+        const metadata={snippet:{title,description,tags,categoryId:"23"},status:{privacyStatus:privacy,selfDeclaredMadeForKids:body.madeForKids}};
         const init=await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",{method:"POST",headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":String(size),"X-Upload-Content-Type":mime},body:JSON.stringify(metadata),signal:AbortSignal.timeout(20000)});
         if(!init.ok){const detail=await init.text();console.error("YouTube upload session error",init.status,detail.slice(0,300));return json({error:"YouTube could not start the upload session. Check Google OAuth permissions and API configuration.",upstreamStatus:init.status},502);}
         const uploadUrl=init.headers.get("Location");
