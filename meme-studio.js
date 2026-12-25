@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const API_URL="https://omnix-brain.aryaone4565.workers.dev";
-let mode="animated",assets=[],searchHits=[],renderUrl="",renderBlob=null;
+let mode="animated",assets=[],searchHits=[],renderUrl="",renderBlob=null,musicFile=null,sfxFile=null,youtubeConnected=false;
 const canvas=$("canvas"),ctx=canvas.getContext("2d");
 const say=(message,kind="")=>{$("status").textContent=message;$("status").className="status "+kind;};
 const sayRender=(message,kind="")=>{$("renderStatus").textContent=message;$("renderStatus").className="status "+kind;};
@@ -43,7 +43,7 @@ function drawFrame(index=0,progress=0){
  const grad=ctx.createLinearGradient(0,250,0,960);grad.addColorStop(0,"rgba(0,0,0,.04)");grad.addColorStop(.48,"rgba(0,0,0,.12)");grad.addColorStop(1,"rgba(0,0,0,.88)");ctx.fillStyle=grad;ctx.fillRect(0,0,540,960);
  const caption=safe($("caption").value,500).trim()||"YOUR MEME CAPTION";const ending=safe($("ending").value,160).trim();
  ctx.textAlign="center";ctx.textBaseline="middle";
- const lines=wrap(caption,460,"900 43px Arial");const lineH=53;let y=660-(lines.length*lineH)/2;
+ const lines=wrap(caption,460,"900 43px Arial");const lineH=53;const pos=$("captionPosition")?.value||"lower";let y=(pos==="upper"?220:pos==="center"?480:660)-(lines.length*lineH)/2;
  ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.85)";ctx.fillStyle="#fff";ctx.font="900 43px Arial";
  for(const line of lines){ctx.strokeText(line,270,y,470);ctx.fillText(line,270,y,470);y+=lineH;}
  if(ending){ctx.font="bold 27px Arial";ctx.lineWidth=4;ctx.strokeText(ending,270,875,470);ctx.fillText(ending,270,875,470);}
@@ -51,7 +51,10 @@ function drawFrame(index=0,progress=0){
 }
 function drawPreview(){drawFrame(0,0);}
 $("refreshPreview").onclick=drawPreview;
-["caption","ending"].forEach(id=>$(id).addEventListener("input",drawPreview));
+["caption","ending","captionPosition"].forEach(id=>$(id).addEventListener("input",drawPreview));
+$("clipDuration").addEventListener("input",()=>{$("durationValue").textContent=$("clipDuration").value+" seconds";});
+$("musicFile").addEventListener("change",e=>{musicFile=e.target.files?.[0]||null;say(musicFile?"Music selected: "+musicFile.name:"Music cleared.");});
+$("sfxFile").addEventListener("change",e=>{sfxFile=e.target.files?.[0]||null;say(sfxFile?"Sound effect selected: "+sfxFile.name:"Sound effect cleared.");});
 $("searchImages").onclick=async()=>{
  const query=$("searchQuery").value.trim();if(!query){say("Enter a topic to search Wikimedia Commons.");return;}
  const button=$("searchImages");button.disabled=true;$("searchResults").replaceChildren();say("Searching Wikimedia Commons…");
@@ -64,6 +67,20 @@ $("searchImages").onclick=async()=>{
   searchHits.forEach((hit,i)=>{const card=document.createElement("div");card.className="result";const img=document.createElement("img");img.loading="lazy";img.src=hit.url;img.alt=hit.title;const info=document.createElement("div");const name=document.createElement("small");name.textContent=hit.title.replace(/^File:/,"");const lic=document.createElement("small");lic.textContent="Licence: "+hit.license;const btn=document.createElement("button");btn.className="btn";btn.textContent="Use image";btn.onclick=()=>addAsset(hit.url,hit.title.replace(/^File:/,""),hit.license,hit.artist,hit.sourceUrl,hit.licenseUrl);info.append(name,lic,btn);card.append(img,info);root.append(card);});
   say(searchHits.length?"Found "+searchHits.length+" Commons images. Check each licence before publishing.":"No matching Commons images found.",searchHits.length?"good":"warn");
  }catch(e){say("Image search failed: "+e.message,"warn");}
+ finally{button.disabled=false;}
+};
+$("searchOpenverse").onclick=async()=>{
+ const query=$("searchQuery").value.trim();if(!query){say("Enter a topic to search Openverse.");return;}
+ const button=$("searchOpenverse");button.disabled=true;$("searchResults").replaceChildren();say("Searching Openverse for openly licensed images…");
+ try{
+  const url="https://api.openverse.org/v1/images/?q="+encodeURIComponent(query)+"&page_size=9&mature=false&license=cc0,by,by-sa";
+  const res=await fetch(url);if(!res.ok)throw new Error("Openverse search returned HTTP "+res.status);
+  const data=await res.json();
+  searchHits=(data.results||[]).map(x=>({title:x.title||"Untitled image",url:x.thumbnail||x.url,license:String(x.license||"").toUpperCase()+" "+(x.license_version||""),licenseUrl:x.license_url||"",artist:x.creator||"Creator not listed",credit:x.attribution||"",sourceUrl:x.foreign_landing_url||x.detail_url||""})).filter(x=>x.url);
+  const root=$("searchResults");root.replaceChildren();
+  searchHits.forEach(hit=>{const card=document.createElement("div");card.className="result";const img=document.createElement("img");img.loading="lazy";img.src=hit.url;img.alt=hit.title;const info=document.createElement("div");const name=document.createElement("small");name.textContent=hit.title;const lic=document.createElement("small");lic.textContent="Licence: "+hit.license;const btn=document.createElement("button");btn.className="btn";btn.textContent="Use image";btn.onclick=()=>addAsset(hit.url,hit.title,hit.license,hit.credit||hit.artist,hit.sourceUrl,hit.licenseUrl);info.append(name,lic,btn);card.append(img,info);root.append(card);});
+  say(searchHits.length?"Found "+searchHits.length+" Openverse images. Verify licence and attribution before publishing.":"No matching Openverse images found.",searchHits.length?"good":"warn");
+ }catch(e){say("Openverse unavailable: "+e.message+". Try Wikimedia Commons.","warn");}
  finally{button.disabled=false;}
 };
 function parseJson(text){
@@ -115,14 +132,34 @@ $("exportVideo").onclick=async()=>{
   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
   const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Video rendering failed."));});
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const duration=Number($("clipDuration").value||8)*1000;
+  let audioContext=null,audioNodes=[];
+  try{
+   if(musicFile||sfxFile){
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    const destination=audioContext.createMediaStreamDestination();
+    stream.addTrack(destination.stream.getAudioTracks()[0]);
+    const addAudio=async(file,delay=0,loop=false,volume=.7)=>{
+     if(!file)return;
+     const buffer=await audioContext.decodeAudioData(await file.arrayBuffer());
+     const source=audioContext.createBufferSource();source.buffer=buffer;source.loop=loop;
+     const gain=audioContext.createGain();gain.gain.value=volume;source.connect(gain).connect(destination);
+     source.start(audioContext.currentTime+delay);audioNodes.push(source);
+    };
+    await addAudio(musicFile,0,true,.42);
+    await addAudio(sfxFile,Math.min(1.2,duration/5000),false,.75);
+   }
+  }catch(audioError){sayRender("Audio mix unavailable: "+audioError.message+". Rendering without selected audio.","warn");}
   recorder.start(500);
-  const count=mode==="animated"?1:Math.min(assets.length,6),duration=mode==="animated"?7000:Math.max(2500,count*2500),started=performance.now();
+  const count=mode==="animated"?1:Math.min(assets.length,6),started=performance.now();
   const tick=now=>{
    const elapsed=now-started;const slideDuration=duration/count;const idx=Math.min(count-1,Math.floor(elapsed/slideDuration));const local=(elapsed%slideDuration)/slideDuration;
    drawFrame(idx,local);
    if(elapsed<duration)requestAnimationFrame(tick);else recorder.stop();
   };
   requestAnimationFrame(tick);await stopped;
+  audioNodes.forEach(node=>{try{node.stop()}catch{}});
+  if(audioContext)await audioContext.close().catch(()=>{});
   stream.getTracks().forEach(t=>t.stop());renderBlob=new Blob(chunks,{type:mime});if(renderUrl)URL.revokeObjectURL(renderUrl);renderUrl=URL.createObjectURL(renderBlob);
   const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=renderUrl;video.style.width="100%";video.style.maxHeight="360px";video.style.marginTop="10px";
   const link=document.createElement("a");link.href=renderUrl;link.download="omnix-meme-short.webm";link.className="btn primary";link.textContent="Download finished Short";
@@ -130,9 +167,45 @@ $("exportVideo").onclick=async()=>{
  }catch(e){stream.getTracks().forEach(t=>t.stop());sayRender(e.message||"Could not render video.","warn");}
  finally{button.disabled=false;}
 };
+async function refreshYouTubeStatus(){
+ const el=$("youtubeStatus");
+ if(!window.omnixMemeAuth?.user){youtubeConnected=false;el.textContent="Sign in to OMNIX first.";el.className="status warn";updateUploadButton();return;}
+ try{const token=await window.omnixMemeAuth.getToken();const res=await fetch(API_URL+"/youtube/status",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not check connection.");youtubeConnected=Boolean(data.connected);el.textContent=youtubeConnected?"YouTube channel connected · upload permission saved.":"YouTube is not connected yet.";el.className="status "+(youtubeConnected?"good":"warn");}
+ catch(e){el.textContent=e.message;el.className="status warn";youtubeConnected=false;}
+ updateUploadButton();
+}
+function updateUploadButton(){const ready=Boolean(renderBlob&&youtubeConnected&&$("uploadCompliance").checked&&$("madeForKids").value);$("uploadYouTube").disabled=!ready;}
+window.omnixMemeOnAuthChanged=user=>{const el=$("authStatus");el.textContent=user?"Signed in to OMNIX.":"Not signed in · Open OMNIX and sign in first.";el.className="status "+(user?"good":"warn");refreshYouTubeStatus();};
+$("connectYouTube").onclick=async()=>{
+ if(!window.omnixMemeAuth?.user){$("youtubeStatus").textContent="Sign in to OMNIX first.";return;}
+ const b=$("connectYouTube");b.disabled=true;
+ try{const token=await window.omnixMemeAuth.getToken();const res=await fetch(API_URL+"/youtube/oauth/start",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:"{}"});const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not start Google authorization.");location.href=data.authorizationUrl;}
+ catch(e){$("youtubeStatus").textContent=e.message;$("youtubeStatus").className="status warn";b.disabled=false;}
+};
+$("refreshYouTube").onclick=refreshYouTubeStatus;
+$("uploadCompliance").addEventListener("change",updateUploadButton);
+$("madeForKids").addEventListener("change",updateUploadButton);
+$("uploadYouTube").onclick=async()=>{
+ if(!renderBlob||!youtubeConnected||!$("uploadCompliance").checked||!$("madeForKids").value){$("uploadStatus").textContent="Finish rendering, connection and approval first.";return;}
+ const title=$("title").value.trim();if(!title){$("uploadStatus").textContent="Add a YouTube title first.";return;}
+ const b=$("uploadYouTube");b.disabled=true;$("uploadStatus").textContent="Creating YouTube upload session…";
+ try{
+  const token=await window.omnixMemeAuth.getToken();
+  const tags=$("tags").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20);
+  const start=await fetch(API_URL+"/youtube/upload/start",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({title,description:$("description").value+"\n\n"+$("hashtags").value,tags,mimeType:renderBlob.type||"video/webm",size:renderBlob.size,privacyStatus:$("privacyStatus").value,madeForKids:$("madeForKids").value==="true"})});
+  const session=await start.json();if(!start.ok)throw new Error(session.error||"Could not start upload.");
+  $("uploadStatus").textContent="Uploading video to YouTube… Keep this page open.";
+  const uploaded=await fetch(session.uploadUrl,{method:"PUT",headers:{"Content-Type":renderBlob.type||"video/webm"},body:renderBlob});
+  const video=await uploaded.json().catch(()=>({}));if(!uploaded.ok)throw new Error(video.error?.message||"YouTube upload failed (HTTP "+uploaded.status+").");
+  const link=video.id?"https://youtu.be/"+video.id:"";$("uploadStatus").textContent=link?"Uploaded successfully · "+link:"YouTube accepted the upload. Check YouTube Studio for processing.";$("uploadStatus").className="status good";
+  if(link){const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.textContent="Open uploaded video";a.className="btn primary";$("uploadStatus").append(document.createElement("br"),a);}
+ }catch(e){$("uploadStatus").textContent="Upload did not complete: "+e.message;$("uploadStatus").className="status warn";}
+ finally{updateUploadButton();}
+};
 try{
  const saved=JSON.parse(localStorage.getItem("omnix_meme_draft")||"null");
  if(saved){for(const id of ["topic","caption","ending","title","description","hashtags","tags"])if(saved[id]!=null)$(id).value=saved[id];mode=saved.mode||"animated";document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));say("Previous draft restored. Re-add your photos to continue.");}
 }catch{}
 drawPreview();
+updateUploadButton();
 })();
