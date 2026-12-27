@@ -142,6 +142,17 @@ async function route(request, env) {
   if(url.pathname==="/whatsapp/configure"&&request.method==="POST") {
     const b=await bodyJson(request),phoneNumberId=String(b?.phoneNumberId||"").trim(),wabaId=String(b?.businessAccountId||"").trim(),accessToken=String(b?.accessToken||"").trim();
     if(!/^\d{5,30}$/.test(phoneNumberId)||!/^\d{5,30}$/.test(wabaId)||accessToken.length<30||accessToken.length>5000) return json({error:"Provide a valid WhatsApp Phone Number ID, WhatsApp Business Account ID, and access token."},400);
+    // Validate credentials and confirm the phone number belongs to this WABA.
+    try {
+      const phoneResponse=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(phoneNumberId)+"?fields=id,display_phone_number",{headers:{"Authorization":"Bearer "+accessToken},signal:AbortSignal.timeout(10000)});
+      const phoneData=await phoneResponse.json().catch(()=>({}));
+      if(!phoneResponse.ok||String(phoneData.id||"")!==phoneNumberId) return json({error:"WhatsApp could not verify this Phone Number ID and access token. Check the token permissions and IDs."},400);
+      const accountResponse=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(wabaId)+"/phone_numbers?fields=id&limit=100",{headers:{"Authorization":"Bearer "+accessToken},signal:AbortSignal.timeout(10000)});
+      const accountData=await accountResponse.json().catch(()=>({}));
+      if(!accountResponse.ok||(accountData.data||[]).every(item=>String(item.id||"")!==phoneNumberId)) return json({error:"The Phone Number ID was not found under the supplied WhatsApp Business Account, or the token lacks permission."},400);
+    } catch(error) {
+      return json({error:"WhatsApp credential verification failed. Check the connection and try again."},502);
+    }
     const existing=await env.OMNIX_DB.prepare("SELECT id FROM omnix_connector_configs WHERE owner_id=? AND connector_key='whatsapp' LIMIT 1").bind(owner).first();
     const id=existing?.id||crypto.randomUUID(),encrypted=await seal(env,{phoneNumberId,businessAccountId:wabaId,accessToken});
     if(existing) await env.OMNIX_DB.prepare("UPDATE omnix_connector_configs SET encrypted_credentials=?,status='connected',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(encrypted,id).run();
@@ -217,7 +228,7 @@ async function route(request, env) {
       const payload={recipient:{id:recipientId},message:{text:message}};
       const endpointId=platform==="instagram"?String(page.instagram_business_account?.id||""):pageId;
       if(!endpointId) throw new Error("That Page has no connected Instagram professional account.");
-      const response=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(endpointId)+"/messages?access_token="+encodeURIComponent(page.access_token),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const response=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(endpointId)+"/messages",{method:"POST",headers:{"Authorization":"Bearer "+page.access_token,"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error("Meta API HTTP "+response.status+": "+String(data.error?.message||"request failed").slice(0,160));
       await audit(env,owner,"meta.send","success",c.id,"meta.send",{platform,to:recipientId});
@@ -257,7 +268,7 @@ async function route(request, env) {
   if(url.pathname==="/gmail/send/prepare"&&request.method==="POST") {
     const b=await bodyJson(request);
     const to=String(b?.to||"").trim(),subject=String(b?.subject||"").trim(),body=String(b?.body||"");
-    if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)||!subject||!body.trim()||subject.length>250||body.length>15000) return json({error:"Provide a valid recipient, subject and message body."},400);
+    if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)||!subject||/[\r\n\x00-\x1f\x7f]/.test(subject)||!body.trim()||subject.length>250||body.length>15000) return json({error:"Provide a valid recipient, a subject without control characters, and a message body."},400);
     const args={to,subject,body}; const hash=await sha(JSON.stringify(args)); const approvalId=crypto.randomUUID(); const expires=new Date(Date.now()+3*60*1000).toISOString();
     await env.OMNIX_DB.prepare("INSERT INTO omnix_connector_approvals (id,owner_id,connector_id,tool_name,arguments_hash,arguments_preview,expires_at) VALUES (?,?,?,?,?,?,?)").bind(approvalId,owner,cfg.id,"gmail.send",hash,JSON.stringify({to,subject}),expires).run();
     await audit(env,owner,"gmail.send.prepare","pending",cfg.id,"gmail.send",{to,subject});
@@ -267,6 +278,7 @@ async function route(request, env) {
     const b=await bodyJson(request);
     if(!b||!b.approvalId||b.confirmation!=="SEND EMAIL") return json({error:"Explicit confirmation is required. Review the preview and confirm sending."},400);
     const to=String(b.to||"").trim(),subject=String(b.subject||"").trim(),body=String(b.body||"");
+    if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)||!subject||/[\r\n\x00-\x1f\x7f]/.test(subject)||subject.length>250||body.length>15000) return json({error:"Invalid recipient, subject, or message body."},400);
     const argsHash=await sha(JSON.stringify({to,subject,body}));
     const approval=await env.OMNIX_DB.prepare("SELECT id FROM omnix_connector_approvals WHERE id=? AND owner_id=? AND connector_id=? AND tool_name='gmail.send' AND arguments_hash=? AND used_at IS NULL AND expires_at>?").bind(b.approvalId,owner,cfg.id,argsHash,new Date().toISOString()).first();
     if(!approval) return json({error:"Approval expired or does not match this exact email. Prepare the email again."},409);

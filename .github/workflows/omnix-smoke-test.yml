@@ -17,7 +17,9 @@ jobs:
     env:
       OMNIX_URL: https://omnix-brain.aryaone4565.workers.dev/
       OMNIX_ORIGIN: https://aryaone4565.github.io
-      TEST_USER_ID: 8f147bb8-e4e2-49ec-9990-f70b9f4c3af1
+      FIREBASE_API_KEY: ${{ secrets.OMNIX_FIREBASE_API_KEY }}
+      SMOKE_TEST_EMAIL: ${{ secrets.OMNIX_SMOKE_TEST_EMAIL }}
+      SMOKE_TEST_PASSWORD: ${{ secrets.OMNIX_SMOKE_TEST_PASSWORD }}
     steps:
       - name: Check Worker health and required configuration
         shell: bash
@@ -34,7 +36,32 @@ jobs:
           print("Health check passed:", {k: data.get(k) for k in ("status", "model", "creator", "version", "currentDate", "memoryEnabled")})
           PY
 
+      - name: Obtain a fresh Firebase ID token
+        id: firebase-auth
+        if: env.FIREBASE_API_KEY != '' && env.SMOKE_TEST_EMAIL != '' && env.SMOKE_TEST_PASSWORD != ''
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          url = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + os.environ["FIREBASE_API_KEY"]
+          payload = json.dumps({"email": os.environ["SMOKE_TEST_EMAIL"], "password": os.environ["SMOKE_TEST_PASSWORD"], "returnSecureToken": True}).encode()
+          request = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(request, timeout=15) as response:
+              data = json.load(response)
+          token = data.get("idToken")
+          if not token:
+              raise SystemExit("Firebase did not return an ID token.")
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("OMNIX_FIREBASE_ID_TOKEN=" + token + "\\n")
+          print("Fresh Firebase ID token acquired for the dedicated smoke-test account.")
+          PY
+
+      - name: Note skipped authenticated checks when test credentials are absent
+        if: env.FIREBASE_API_KEY == '' || env.SMOKE_TEST_EMAIL == '' || env.SMOKE_TEST_PASSWORD == ''
+        run: echo "Authenticated checks skipped. Configure OMNIX_FIREBASE_API_KEY, OMNIX_SMOKE_TEST_EMAIL, and OMNIX_SMOKE_TEST_PASSWORD repository secrets."
+
       - name: Check normal chat and latency reporting
+        if: steps.firebase-auth.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -46,7 +73,7 @@ jobs:
           }))
           PY
           curl --silent --show-error --fail --max-time 32 \
-            -H "Origin: $OMNIX_ORIGIN" -H "Content-Type: application/json" \
+            -H "Origin: $OMNIX_ORIGIN" -H "Authorization: Bearer $OMNIX_FIREBASE_ID_TOKEN" -H "Content-Type: application/json" \
             --data-binary @/tmp/chat.json "$OMNIX_URL" -o /tmp/chat-response.json
           python3 - <<'PY'
           import json
@@ -57,6 +84,7 @@ jobs:
           PY
 
       - name: Check persistent memory save, read, and cleanup
+        if: steps.firebase-auth.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -76,6 +104,7 @@ jobs:
                   "curl", "--silent", "--show-error", "--max-time", "15",
                   "-w", "\\nHTTP_STATUS:%{http_code}",
                   "-H", "Origin: " + origin,
+                  "-H", "Authorization: Bearer " + os.environ["OMNIX_FIREBASE_ID_TOKEN"],
                   "-H", "Content-Type: application/json",
                   "--data-binary", payload,
                   endpoint
@@ -105,6 +134,7 @@ jobs:
           PY
 
       - name: Check fresh and relevant ISRO web search
+        if: steps.firebase-auth.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -115,7 +145,7 @@ jobs:
             "messages": [{"role": "user", "content": "Search the web for the latest ISRO news. Summarize only verified updates and mention dates."}]
           }))
           PY
-          status=$(curl --silent --show-error --max-time 35 -w "%{http_code}" -H "Origin: $OMNIX_ORIGIN" -H "Content-Type: application/json" --data-binary @/tmp/search.json "$OMNIX_URL" -o /tmp/search-response.json)
+          status=$(curl --silent --show-error --max-time 35 -w "%{http_code}" -H "Origin: $OMNIX_ORIGIN" -H "Authorization: Bearer $OMNIX_FIREBASE_ID_TOKEN" -H "Content-Type: application/json" --data-binary @/tmp/search.json "$OMNIX_URL" -o /tmp/search-response.json)
           echo "Search HTTP status: $status"
           cat /tmp/search-response.json
           python3 - <<'PY'

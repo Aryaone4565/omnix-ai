@@ -129,7 +129,7 @@ function isRateLimited(key) {
 
 // Persistent daily limits: 1,000 AI messages per signed-in account and a 400-request
 // daily upstream safety cap; tune this cap to the active model's published quota.
-async function consumeDailyQuota(db, userId) {
+async function consumeDailyQuota(db, userId, provider = "gemini") {
   try {
     await db.prepare(
       "CREATE TABLE IF NOT EXISTS omnix_daily_usage (usage_day TEXT NOT NULL, user_id TEXT NOT NULL, request_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (usage_day, user_id))"
@@ -147,18 +147,18 @@ async function consumeDailyQuota(db, userId) {
 
     if (!userUsage) return { userAllowed: false, geminiAllowed: false, trackingAvailable: true };
 
-    const globalUsage = await db.prepare(
-      "INSERT INTO omnix_daily_usage (usage_day, user_id, request_count) VALUES (?, '__global_gemini__', 1) " +
-      "ON CONFLICT(usage_day, user_id) DO UPDATE SET request_count = request_count + 1 " +
-      "WHERE request_count < 400 RETURNING request_count"
-    ).bind(day).first();
-
-    return {
-      userAllowed: true,
-      geminiAllowed: Boolean(globalUsage),
-      trackingAvailable: true,
-      userRequestsToday: userUsage.request_count
-    };
+    // Only Gemini traffic consumes the Gemini-specific upstream safety budget.
+    // Other providers must not exhaust Gemini's separate daily cap.
+    let geminiAllowed = true;
+    if (provider === "gemini") {
+      const globalUsage = await db.prepare(
+        "INSERT INTO omnix_daily_usage (usage_day, user_id, request_count) VALUES (?, '__global_gemini__', 1) " +
+        "ON CONFLICT(usage_day, user_id) DO UPDATE SET request_count = request_count + 1 " +
+        "WHERE request_count < 400 RETURNING request_count"
+      ).bind(day).first();
+      geminiAllowed = Boolean(globalUsage);
+    }
+    return { userAllowed: true, geminiAllowed, trackingAvailable: true, userRequestsToday: userUsage.request_count };
   } catch (error) {
     // Fail closed if usage tracking is unavailable, preventing unmetered AI requests.
     console.error("OMNIX daily quota tracking unavailable; rejecting request:", String(error?.message || error));
@@ -1128,7 +1128,9 @@ export default {
         return json({ error: "The latest chat message must be from the user. Please send it again." }, 400);
       }
 
-      const quota = await consumeDailyQuota(env.OMNIX_DB, userId);
+      const aiSettings = body.aiSettings && typeof body.aiSettings === "object" ? body.aiSettings : {};
+      const requestedProvider = ["gemini","cloudflare","groq","openrouter","cohere"].includes(aiSettings.provider) ? aiSettings.provider : "gemini";
+      const quota = await consumeDailyQuota(env.OMNIX_DB, userId, requestedProvider);
       if (!quota.trackingAvailable) {
         return json({ error: "OMNIX usage protection is temporarily unavailable. Please try again shortly." }, 503);
       }
@@ -1158,9 +1160,7 @@ export default {
       }
 
       const useHighThinking = message.length > 500 || /\b(analy[sz]e|compare|evaluate|derive|prove|step[- ]by[- ]step|multi[- ]step|in depth|deep research|complex)\b/i.test(message);
-      const aiSettings = body.aiSettings && typeof body.aiSettings === "object" ? body.aiSettings : {};
       const aiMode = "manual"; // Explicit single-provider mode.
-      const requestedProvider = ["gemini","cloudflare","groq","openrouter","cohere"].includes(aiSettings.provider) ? aiSettings.provider : "gemini";
       const providerIdentity = {
         gemini: "Google Gemini",
         cloudflare: "Cloudflare Workers AI",
