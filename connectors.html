@@ -126,6 +126,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:390px){.app-shell{grid-template-columns:52px minmax(0,1fr)}.om-sidebar{padding-left:3px;padding-right:3px}}
 
 </style>
+<style>
+
+/* OMNIX WHITE MOTION SYSTEM — Connectors */
+:root{color-scheme:light!important;--om-violet:#6d4aff;--om-line:#e8e8ef;--om-motion:cubic-bezier(.2,.85,.2,1)}
+html,body,.app-shell,.app-main,.om-sidebar,.app-main main{background:#fff!important;color:#111!important}
+.om-sidebar{background:#fff!important;border-right:1px solid var(--om-line)!important;animation:omSideIn .75s var(--om-motion) both}
+.om-brand,.om-nav-label,.om-nav,.om-sidebar-foot,.app-main .logo,.hero h1,.section-title h2,.card h3,.panel h3{color:#111!important}
+.om-nav{transition:transform .24s var(--om-motion),background .24s,color .24s}
+.om-nav:hover{transform:translateX(4px);background:#f1efff!important;color:#5035c9!important}
+.om-nav.active{background:#f1efff!important;color:#5035c9!important;box-shadow:inset 3px 0 #6d4aff}
+.app-main header{background:rgba(255,255,255,.97)!important;animation:omTopIn .7s var(--om-motion) both}
+.hero,.notice,.tabs,.section-title,.grid,.panel{animation:omContentIn .75s var(--om-motion) both}
+.card,.panel{background:#fff!important;border-color:var(--om-line)!important;box-shadow:0 4px 18px #17104408!important;transition:transform .3s var(--om-motion),box-shadow .3s,border-color .3s}
+.card:hover,.panel:hover{border-color:#d6ceff!important;box-shadow:0 16px 34px #30208013!important}
+.card:hover{transform:translateY(-5px)}
+.icon{background:#f1efff!important;border-color:#e3dcff!important;color:#5035c9!important}
+.badge{background:#f1efff!important;border-color:#e3dcff!important;color:#5035c9!important}
+.tab{transition:transform .2s,background .2s,border-color .2s}
+.tab:hover{transform:translateY(-2px);border-color:#c8bdff!important}
+.tab.active{background:#6d4aff!important;border-color:#6d4aff!important;color:#fff!important}
+.card button,.primary{transition:transform .22s var(--om-motion),box-shadow .22s,filter .22s}
+.card button:hover,.primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px #6d4aff25}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#8b75ed!important;box-shadow:0 0 0 3px #6d4aff16!important}
+@keyframes omSideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes omTopIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes omContentIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}
+
+</style>
 </head>
 <body>
 <div class="app-shell">
