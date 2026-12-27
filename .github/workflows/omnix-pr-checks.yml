@@ -3,7 +3,7 @@ name: OMNIX syntax checks
 on:
   push:
     branches:
-      - fix/omnix-image-generation-errors
+      - "**"
   pull_request:
     branches:
       - main
@@ -22,7 +22,10 @@ jobs:
           node-version: 22
 
       - name: Check Cloudflare Worker syntax
-        run: node --check worker.js
+        run: |
+          node --check worker.js
+          node --check connectors/worker.js
+          node --check message-engine.js
 
       - name: Extract and check JavaScript in index.html
         shell: bash
@@ -31,17 +34,17 @@ jobs:
           import pathlib
           import re
 
-          html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script\b([^>]*)>(.*?)</script\s*>', html, re.IGNORECASE | re.DOTALL)
-          if not scripts:
-              raise SystemExit("No script blocks found in index.html")
-
-          for index, (attributes, source) in enumerate(scripts, start=1):
-              is_module = re.search(r"""type\s*=\s*["']module["']""", attributes, re.IGNORECASE)
-              suffix = "mjs" if is_module else "js"
-              path = pathlib.Path(f"/tmp/omnix-script-{index}.{suffix}")
-              path.write_text(source, encoding="utf-8")
-              print(f"Prepared {path.name} for syntax checking")
+          for html_name in ("index.html", "connectors.html"):
+              html = pathlib.Path(html_name).read_text(encoding="utf-8")
+              scripts = re.findall(r'<script\b([^>]*)>(.*?)</script\s*>', html, re.IGNORECASE | re.DOTALL)
+              if not scripts:
+                  raise SystemExit(f"No script blocks found in {html_name}")
+              for index, (attributes, source) in enumerate(scripts, start=1):
+                  is_module = re.search(r"""type\s*=\s*["']module["']""", attributes, re.IGNORECASE)
+                  suffix = "mjs" if is_module else "js"
+                  path = pathlib.Path(f"/tmp/omnix-{html_name}-{index}.{suffix}")
+                  path.write_text(source, encoding="utf-8")
+                  print(f"Prepared {path.name} for syntax checking")
           PY
           for file in /tmp/omnix-script-*; do
             [ -f "$file" ] || continue
