@@ -129,7 +129,7 @@ function isRateLimited(key) {
 
 // Persistent daily limits: 1,000 AI messages per signed-in account and a 400-request
 // daily upstream safety cap; tune this cap to the active model's published quota.
-async function consumeDailyQuota(db, userId) {
+async function consumeDailyQuota(db, userId, provider = "gemini") {
   try {
     await db.prepare(
       "CREATE TABLE IF NOT EXISTS omnix_daily_usage (usage_day TEXT NOT NULL, user_id TEXT NOT NULL, request_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (usage_day, user_id))"
@@ -147,15 +147,16 @@ async function consumeDailyQuota(db, userId) {
 
     if (!userUsage) return { userAllowed: false, geminiAllowed: false, trackingAvailable: true };
 
-    const globalUsage = await db.prepare(
+    // Only Gemini requests consume the shared Gemini upstream cap.
+    const globalUsage = provider === "gemini" ? await db.prepare(
       "INSERT INTO omnix_daily_usage (usage_day, user_id, request_count) VALUES (?, '__global_gemini__', 1) " +
       "ON CONFLICT(usage_day, user_id) DO UPDATE SET request_count = request_count + 1 " +
       "WHERE request_count < 400 RETURNING request_count"
-    ).bind(day).first();
+    ).bind(day).first() : { request_count: 0 };
 
     return {
       userAllowed: true,
-      geminiAllowed: Boolean(globalUsage),
+      geminiAllowed: provider !== "gemini" || Boolean(globalUsage),
       trackingAvailable: true,
       userRequestsToday: userUsage.request_count
     };
@@ -1015,7 +1016,7 @@ export default {
         imageParts.push({ inline_data: { mime_type: mime, data } });
       }
       if (totalImageChars > 5_600_000) return json({ error: "Combined photos are too large. Use up to four smaller images." }, 413);
-      const quota = await consumeDailyQuota(env.OMNIX_DB, authenticatedUser.uid);
+      const quota = await consumeDailyQuota(env.OMNIX_DB, authenticatedUser.uid, "gemini");
       if (!quota.trackingAvailable) return json({ error: "OMNIX usage protection is temporarily unavailable." }, 503);
       if (!quota.userAllowed || !quota.geminiAllowed) return json({ error: "The OMNIX AI daily safety quota has been reached. Try again later." }, 429);
       const systemInstruction = "You are OMNIX Meme Studio. Analyse only the visible contents of the supplied image or images. Do not identify people, infer sensitive traits, or invent unseen context. Create original, friendly, relatable humour. Avoid slurs, harassment, sexual content, dangerous challenges, and copyrighted quotes. Return only valid JSON with keys caption, ending, title, description, hashtags, tags. Caption should be punchy and phone-readable; title under 90 characters; description 1-2 short sentences; hashtags 3-5 relevant tags including #Shorts; tags as comma-separated text. If the images do not support a joke, say so briefly in caption and make a gentle, non-targeted suggestion.";
@@ -1128,7 +1129,9 @@ export default {
         return json({ error: "The latest chat message must be from the user. Please send it again." }, 400);
       }
 
-      const quota = await consumeDailyQuota(env.OMNIX_DB, userId);
+      const aiSettings = body.aiSettings && typeof body.aiSettings === "object" ? body.aiSettings : {};
+      const requestedProvider = ["gemini","cloudflare","groq","openrouter","cohere"].includes(aiSettings.provider) ? aiSettings.provider : "gemini";
+      const quota = await consumeDailyQuota(env.OMNIX_DB, userId, requestedProvider);
       if (!quota.trackingAvailable) {
         return json({ error: "OMNIX usage protection is temporarily unavailable. Please try again shortly." }, 503);
       }
@@ -1158,9 +1161,7 @@ export default {
       }
 
       const useHighThinking = message.length > 500 || /\b(analy[sz]e|compare|evaluate|derive|prove|step[- ]by[- ]step|multi[- ]step|in depth|deep research|complex)\b/i.test(message);
-      const aiSettings = body.aiSettings && typeof body.aiSettings === "object" ? body.aiSettings : {};
       const aiMode = "manual"; // Explicit single-provider mode.
-      const requestedProvider = ["gemini","cloudflare","groq","openrouter","cohere"].includes(aiSettings.provider) ? aiSettings.provider : "gemini";
       const providerIdentity = {
         gemini: "Google Gemini",
         cloudflare: "Cloudflare Workers AI",
