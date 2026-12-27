@@ -30,7 +30,7 @@ jobs:
           assert data.get("status") == "OMNIX brain is online", data
           assert data.get("creator") == "Arya Gupta", data
           assert data.get("memoryEnabled") is True, data
-                    print("Health check passed:", {k: data.get(k) for k in ("status", "model", "creator", "version", "currentDate", "memoryEnabled")})
+          print("Health check passed:", {k: data.get(k) for k in ("status", "model", "creator", "version", "currentDate", "memoryEnabled")})
           PY
 
       - name: Check normal chat and latency reporting
@@ -46,6 +46,7 @@ jobs:
           PY
           curl --silent --show-error --fail --max-time 32 \
             -H "Origin: $OMNIX_ORIGIN" -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $FIREBASE_TEST_ID_TOKEN" \
             --data-binary @/tmp/chat.json "$OMNIX_URL" -o /tmp/chat-response.json
           python3 - <<'PY'
           import json
@@ -64,7 +65,7 @@ jobs:
 
           endpoint = "https://omnix-brain.aryaone4565.workers.dev/"
           origin = "https://aryaone4565.github.io"
-          user_id = str(uuid.uuid4())
+          # This token must belong to a dedicated disposable Firebase test account.
 
           def send(message):
               payload = json.dumps({
@@ -108,9 +109,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY' > /tmp/search.json
-          import json, os
+          import json
           print(json.dumps({
-                      "messages": [{"role": "user", "content": "Search the web for the latest ISRO news. Summarize only verified updates and mention dates."}]
+            "messages": [{"role": "user", "content": "Search the web for the latest ISRO news. Summarize only verified updates and mention dates."}]
           }))
           PY
           status=$(curl --silent --show-error --max-time 35 -w "%{http_code}" -H "Origin: $OMNIX_ORIGIN" -H "Content-Type: application/json" -H "Authorization: Bearer $FIREBASE_TEST_ID_TOKEN" --data-binary @/tmp/search.json "$OMNIX_URL" -o /tmp/search-response.json)
