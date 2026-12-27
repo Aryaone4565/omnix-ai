@@ -1066,6 +1066,99 @@ footer { padding:13px clamp(12px,3vw,32px) max(13px,env(safe-area-inset-bottom))
   *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
 }
 
+
+/* OMNIX LIGHT UI — white surfaces, true black text, violet accent */
+:root {
+  color-scheme:light;
+  --bg0:#ffffff; --bg1:#ffffff; --surface:#ffffff; --surface2:#f7f7fb;
+  --line:#e7e7ee; --violet:#6d4aff; --cyan:#0891b2;
+}
+html,body { background:#fff!important; color:#111!important; }
+body {
+  background:#fff!important; color:#111!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+.os-shell,.os-main,#chat { background:#fff!important; color:#111!important; }
+.os-sidebar {
+  background:#fff!important; color:#111!important;
+  border-right:1px solid #e8e8ee!important;
+  box-shadow:8px 0 28px rgba(20,20,40,.04)!important;
+}
+.os-brand-name,.os-workspace,.os-nav-label,.os-nav .nav-text,
+.os-profile-text,.os-title,.os-greeting h1,.os-stat strong,
+.dashboard-heading,.dashboard-card-title { color:#111!important; }
+.os-workspace,.os-profile,.os-stat,.dashboard-card {
+  background:#fff!important; border:1px solid #e8e8ef!important;
+  box-shadow:0 5px 20px rgba(20,20,40,.045)!important;
+}
+.os-workspace small,.os-profile-text small,.os-stat em,
+.os-stat small,.dashboard-card-sub,.os-greeting p { color:#555!important; }
+.os-nav button { color:#292929!important; background:transparent!important; }
+.os-nav button:hover,.os-nav button.active {
+  color:#4f35c9!important; background:#f1efff!important;
+}
+.os-top,header {
+  background:rgba(255,255,255,.96)!important; color:#111!important;
+  border-bottom:1px solid #e9e9ef!important; box-shadow:none!important;
+  backdrop-filter:blur(14px);
+}
+.status { background:#f2fbf5!important; border:1px solid #d6f0df!important; color:#16713a!important; }
+.os-actions button,.os-menu-button { color:#222!important; }
+.os-actions button:not(.primary),#signOutBtn,.memory-tools button,
+#aiSettingsBtn,.ai-back {
+  background:#fff!important; color:#222!important; border:1px solid #dedee7!important;
+}
+.os-actions .primary,.primary,#send,.auth-buttons button:first-child,
+.ai-settings-actions button:first-child {
+  background:#6d4aff!important; border:1px solid #6d4aff!important; color:#fff!important;
+}
+.welcome,.welcome * { color:inherit; }
+.welcome h1,.welcome .os-greeting h1 { color:#111!important; }
+.welcome .subtitle,.welcome p { color:#555!important; }
+.os-good,.good { color:#168044!important; }
+.os-stat,.dashboard-card { color:#111!important; }
+.dashboard-icon,.os-mark { color:#fff!important; }
+#messages .message { color:#111!important; box-shadow:0 3px 14px rgba(20,20,40,.045)!important; }
+#messages .message.user {
+  color:#111!important; background:#f0edff!important;
+  border:1px solid #e0d9ff!important;
+}
+#messages .message.assistant {
+  color:#111!important; background:#f7f7fa!important;
+  border:1px solid #e9e9ef!important;
+}
+#messages .message strong,#messages .message em,
+#messages .md-heading { color:#171717!important; }
+#messages .message code { color:#222!important; background:#ededf2!important; border-color:#dedee7!important; }
+.sources { border-color:#e5e5eb!important; }
+.sources-title { color:#5035c9!important; }
+.sources a { color:#2457b8!important; }
+footer { background:rgba(255,255,255,.97)!important; border-top:1px solid #e9e9ef!important; }
+.composer { background:#fff!important; border:1px solid #dcdce6!important; box-shadow:0 5px 22px rgba(20,20,40,.07)!important; }
+.composer:focus-within { border-color:#8b75ed!important; box-shadow:0 0 0 3px #6d4aff16!important; }
+textarea { color:#111!important; }
+textarea::placeholder { color:#777!important; }
+.note,.os-nav-label { color:#666!important; }
+#authPanel { background:#fff!important; }
+.auth-card,.ai-settings-card {
+  color:#111!important; background:#fff!important;
+  border:1px solid #e7e7ee!important; box-shadow:0 18px 55px rgba(20,20,40,.10)!important;
+}
+.auth-card h1,.ai-settings-card h2 { color:#111!important; }
+.auth-card p,.ai-settings-card p,.auth-card label,.ai-settings-card label { color:#444!important; }
+.auth-card input,.ai-settings-card select {
+  background:#fff!important; color:#111!important; border:1px solid #dcdce6!important;
+}
+#googleSignInBtn,.ai-settings-actions button:last-child {
+  background:#f7f7fa!important; color:#222!important; border:1px solid #dedee7!important;
+}
+.auth-divider,#authStatus { color:#555!important; }
+#aiSettingsPanel { background:rgba(20,20,30,.35)!important; }
+@media(max-width:700px) {
+  .os-sidebar { background:#fff!important; }
+  #omnixDrawerBackdrop { background:rgba(20,20,30,.35)!important; }
+}
+
 </style>
 </head>
 <body>
