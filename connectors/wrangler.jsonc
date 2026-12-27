@@ -4,6 +4,10 @@
   "main": "worker.js",
   "compatibility_date": "2026-10-16",
   "keep_vars": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
   "d1_databases": [
     {
       "binding": "OMNIX_DB",
