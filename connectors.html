@@ -47,10 +47,59 @@ main{max-width:1120px;padding:25px 20px 55px}
 .foot{color:#999}
 @media(max-width:520px){header{padding:12px 14px}main{padding:18px 13px 45px}.hero{padding-top:12px}}
 
+
+/* OMNIX Connect UI refresh v2 — matching the main workspace */
+:root { color-scheme:light; --bg:#f5f5f2; --panel:#fff; --line:#e8e7e2; --muted:#777771; --purple:#b86c3b; --cyan:#b86c3b; --green:#21845d; }
+html,body { background:#f5f5f2!important; color:#171715!important; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important; }
+header { position:sticky!important; top:0; background:rgba(255,255,255,.96)!important; border-bottom:1px solid #e8e7e2!important; box-shadow:0 4px 18px rgba(20,20,16,.035); }
+.logo { color:#171715!important; letter-spacing:.12em!important; }
+.logo span { color:#9a653f!important; }
+a { color:#a65e32!important; }
+.back { background:#fff!important; color:#34332e!important; border:1px solid #e8e7e2!important; border-radius:9px!important; }
+main { max-width:1160px!important; padding:34px 22px 64px!important; }
+.hero { padding:18px 0 22px!important; }
+.eyebrow { color:#a65e32!important; letter-spacing:.16em!important; }
+.hero h1 { max-width:740px; color:#171715!important; font-size:clamp(32px,5vw,48px)!important; letter-spacing:-.055em!important; line-height:1.08!important; }
+.hero p { color:#777771!important; font-size:14px!important; line-height:1.7!important; }
+.notice { border:1px solid #ead8c8!important; background:#fbf5ef!important; color:#80502e!important; border-radius:12px!important; line-height:1.6; }
+.tabs { gap:7px!important; border-bottom:1px solid #e8e7e2; padding-bottom:12px; }
+.tab { background:#fff!important; color:#57554f!important; border:1px solid #e8e7e2!important; border-radius:9px!important; padding:10px 14px!important; }
+.tab.active { background:#191918!important; color:#fff!important; border-color:#191918!important; }
+.section-title { margin:24px 0 14px!important; }
+.section-title h2 { color:#171715!important; font-size:19px!important; letter-spacing:-.025em; }
+.count { color:#85837c!important; }
+.grid { gap:14px!important; }
+.card,.panel { background:#fff!important; border:1px solid #e8e7e2!important; border-radius:14px!important; box-shadow:0 3px 12px rgba(20,20,16,.025)!important; padding:18px!important; }
+.card { transition:transform .18s,border-color .18s,box-shadow .18s; }
+.card:hover { transform:translateY(-2px); border-color:#dfc8b6!important; box-shadow:0 9px 24px rgba(20,20,16,.06)!important; }
+.icon { background:#f8eee6!important; border:1px solid #efdfd1!important; color:#a65e32!important; border-radius:12px!important; }
+.card h3,.panel h3 { color:#171715!important; font-size:16px!important; }
+.card p,.panel p { color:#777771!important; line-height:1.6!important; }
+.badge { background:#fbf5ef!important; border:1px solid #ead8c8!important; color:#a65e32!important; }
+.cap { background:#f4f3ef!important; color:#55534d!important; border-radius:6px!important; }
+.card button,.primary { background:#191918!important; border:1px solid #191918!important; color:#fff!important; border-radius:9px!important; font-weight:650!important; padding:10px 14px!important; }
+.danger { background:#fff5f4!important; border:1px solid #efd5d2!important; color:#a33!important; }
+.empty { border:1px dashed #d8d6ce!important; background:#fff!important; color:#85837c!important; border-radius:13px!important; padding:28px!important; }
+.field label { color:#4f4d47!important; font-weight:650; }
+.field input,.field select,.field textarea { background:#fbfbf9!important; color:#171715!important; border:1px solid #e5e4de!important; border-radius:9px!important; }
+.field input:focus,.field select:focus,.field textarea:focus { outline:none; border-color:#bd8057!important; box-shadow:0 0 0 3px #b86c3b18!important; }
+.field small { color:#85837c!important; }
+.foot { color:#99978f!important; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #b86c3b55!important; outline-offset:2px; }
+@media(max-width:600px) {
+  main { padding:22px 14px 44px!important; }
+  .hero h1 { font-size:34px!important; }
+  .tabs { overflow-x:auto; flex-wrap:nowrap!important; padding-bottom:10px; }
+  .tab { flex:none; }
+  .card,.panel { padding:15px!important; }
+  .section-title h2 { font-size:17px!important; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important; } }
+
 </style>
 </head>
 <body>
-<header><div class="logo">OMNIX <span style="color:#a1a1aa;font-size:11px;letter-spacing:1px">CONNECT</span></div><a class="back" href="https://arya4565.github.io/omnix-ai/">← Back to OMNIX</a></header>
+<header><div class="logo">OMNIX <span style="color:#a1a1aa;font-size:11px;letter-spacing:1px">CONNECT</span></div><a class="back" href="https://aryaone4565.github.io/omnix-ai/index.html">← Back to OMNIX</a></header>
 <main>
 <section class="hero"><div class="eyebrow">Extensible integration hub</div><h1>Your AI. Your tools.<br>One connector system.</h1><p>Explore planned integrations and keep a local list of remote MCP server configurations. The design is built to grow beyond today's apps.</p></section>
 <div class="notice"><strong>Connector setup:</strong> Gmail has its own connector. WhatsApp Business, Instagram and Facebook Messenger share a Meta authorization flow. Meta messaging requires a configured Meta developer app, eligible business assets and approved permissions. Custom server entries remain local drafts.</div>
