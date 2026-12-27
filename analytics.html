@@ -15,7 +15,42 @@ main{min-width:0}.top{height:64px;border-bottom:1px solid var(--line);display:fl
 @media(max-width:850px){.shell{grid-template-columns:58px minmax(0,1fr)!important}.side{height:100dvh;min-height:100dvh;padding:17px 5px!important}.brand{justify-content:center;padding:0 0 20px!important}.nav{display:block;text-align:center;padding:12px 3px!important}.nav:before{display:block;font-size:17px}.small{padding:10px 0!important}}
 @media(max-width:560px){.shell{grid-template-columns:52px minmax(0,1fr)!important}.side{padding-left:3px!important;padding-right:3px!important}.content{padding:17px 12px}.top{padding:0 12px}}
 
-</style></head><body>
+</style><style>
+
+/* OMNIX WHITE MOTION SYSTEM — Analytics */
+:root{color-scheme:light!important;--om-violet:#6d4aff;--om-line:#e8e8ef;--om-motion:cubic-bezier(.2,.85,.2,1)}
+html,body,.shell,main,.side,.card{background:#fff!important;color:#111!important}
+.side{border-right:1px solid var(--om-line)!important}
+.brand,.title,.intro h1,.card h2,.metric{color:#111!important}
+.nav{color:#333!important;transition:transform .24s var(--om-motion),background .24s,color .24s}
+.nav:hover{transform:translateX(4px);background:#f1efff!important;color:#5035c9!important}
+.nav.active{background:#f1efff!important;color:#5035c9!important;box-shadow:inset 3px 0 #6d4aff}
+.card{border-color:var(--om-line)!important;box-shadow:0 4px 18px #17104408!important;transition:transform .3s var(--om-motion),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 34px #30208013!important;border-color:#d6ceff!important}
+.top{background:rgba(255,255,255,.96)!important;animation:omTopIn .7s var(--om-motion) both}
+.side{animation:omSideIn .75s var(--om-motion) both}
+.content{animation:omContentIn .8s .08s var(--om-motion) both}
+.grid>.card{animation:omCardIn .75s var(--om-motion) both}
+.grid>.card:nth-child(2){animation-delay:.08s}.grid>.card:nth-child(3){animation-delay:.16s}.grid>.card:nth-child(4){animation-delay:.24s}
+.section .card{animation:omCardIn .8s .2s var(--om-motion) both}
+.bar{background:linear-gradient(180deg,#9b87ff,#6d4aff)!important;transform-origin:bottom;animation:omBarRise .9s var(--om-motion) both;box-shadow:0 3px 12px #6d4aff22}
+.fill{background:linear-gradient(90deg,#9b87ff,#6d4aff)!important;transform-origin:left;animation:omFill .9s var(--om-motion) both}
+.metric{animation:omMetricIn .7s var(--om-motion) both}
+.range button{transition:transform .2s,background .2s,border-color .2s}
+.range button:hover{transform:translateY(-2px);border-color:#bcb0ff!important}
+.range button.active{background:#6d4aff!important;border-color:#6d4aff!important;color:#fff!important}
+@keyframes omSideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes omTopIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes omContentIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes omCardIn{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes omBarRise{from{transform:scaleY(.05);opacity:.3}to{transform:scaleY(1);opacity:1}}
+@keyframes omFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes omMetricIn{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:850px){.side{position:sticky!important;top:0!important;z-index:5!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}
+
+</style>
+</head><body>
 <div class="shell"><aside class="side"><div class="brand"><span class="mark">✳</span>OMNIX</div><div class="small">WORKSPACE</div>
 <a class="nav" data-icon="◷" href="./index.html">Dashboard</a><a class="nav" data-icon="✧" href="./index.html">Ask OMNIX</a><a class="nav active" data-icon="▥" href="./analytics.html">Analytics</a><a class="nav" data-icon="⌘" href="./connectors.html">Connectors</a><a class="nav" data-icon="▶" href="./creator.html">Creator Studio</a>
 <div class="small">ACCOUNT</div><div class="muted" id="account" style="padding:8px 10px;overflow-wrap:anywhere">Checking sign-in…</div></aside>

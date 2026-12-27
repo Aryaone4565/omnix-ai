@@ -1160,6 +1160,49 @@ textarea::placeholder { color:#777!important; }
 }
 
 </style>
+<style>
+
+/* OMNIX WHITE MOTION SYSTEM — balanced futuristic, high-intensity motion */
+:root{color-scheme:light!important;--om-motion:cubic-bezier(.2,.85,.2,1);--om-violet:#6d4aff;--om-blue:#3b82f6}
+html,body,.os-shell,.os-main,#chat,main,footer{background:#fff!important;color:#111!important}
+.os-sidebar{background:#fff!important;color:#111!important;border-right:1px solid #e8e8ef!important}
+.os-top,header,footer,.composer,.auth-card,.ai-settings-card,.os-workspace,.os-profile,.os-stat,.dashboard-card{background:#fff!important;color:#111!important}
+.os-sidebar .os-brand-name,.os-sidebar .os-workspace,.os-sidebar .os-nav-label,.os-sidebar .nav-text,.os-sidebar .os-profile-text,.os-title,.os-greeting h1,.os-stat strong,.dashboard-card-title{color:#111!important}
+.os-sidebar .os-nav button{color:#292929!important}
+.os-sidebar .os-nav button:hover,.os-sidebar .os-nav button.active{background:#f1efff!important;color:#5035c9!important}
+.os-greeting p,.os-stat small,.os-stat em,.dashboard-card-sub,.subtitle,.note{color:#555!important}
+#messages .message.user{background:#f1efff!important;color:#111!important;border:1px solid #e3dcff!important}
+#messages .message.assistant{background:#f7f7fa!important;color:#111!important;border:1px solid #e8e8ef!important}
+.composer{border:1px solid #dedee8!important}
+textarea{color:#111!important}
+textarea::placeholder{color:#777!important}
+.os-sidebar{animation:omSideIn .75s var(--om-motion) both}
+.os-nav button{transition:transform .25s var(--om-motion),background .25s,color .25s,box-shadow .25s}
+.os-nav button:hover{transform:translateX(5px)}
+.os-nav button.active{box-shadow:inset 3px 0 #6d4aff}
+.os-top{animation:omTopIn .7s var(--om-motion) both}
+.os-stat,.dashboard-card,.os-workspace,.os-profile,.auth-card,.ai-settings-card{animation:omCardIn .8s var(--om-motion) both;transition:transform .3s var(--om-motion),box-shadow .3s,border-color .3s}
+.os-stat:hover,.dashboard-card:hover{transform:translateY(-6px);box-shadow:0 16px 38px #30208018!important;border-color:#c9bfff!important}
+.os-stat:nth-child(2),.dashboard-card:nth-child(2){animation-delay:.08s}
+.os-stat:nth-child(3),.dashboard-card:nth-child(3){animation-delay:.16s}
+.os-stat:nth-child(4),.dashboard-card:nth-child(4){animation-delay:.24s}
+.os-mark,.orb{animation:omOrbPulse 3s ease-in-out infinite,omFloat 5s ease-in-out infinite;box-shadow:0 0 0 0 #6d4aff25,0 0 28px #6d4aff20}
+.os-mark{position:relative}
+.os-mark:after{content:"";position:absolute;inset:-7px;border:1px solid #6d4aff38;border-radius:13px;animation:omHalo 2.8s ease-out infinite}
+.message{animation:omMessageIn .55s var(--om-motion) both}
+.composer:focus-within{box-shadow:0 0 0 4px #6d4aff16,0 12px 30px #24156d10!important;transform:translateY(-2px)}
+#send,.primary,.os-actions button{transition:transform .22s var(--om-motion),box-shadow .22s,filter .22s}
+#send:hover,.primary:hover,.os-actions button:hover{transform:translateY(-2px);box-shadow:0 8px 22px #6d4aff30}
+@keyframes omSideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes omTopIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes omCardIn{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes omMessageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes omOrbPulse{0%,100%{filter:saturate(1);box-shadow:0 0 18px #6d4aff20}50%{filter:saturate(1.35);box-shadow:0 0 38px #6d4aff40}}
+@keyframes omFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes omHalo{0%{transform:scale(.85);opacity:.65}100%{transform:scale(1.55);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}
+
+</style>
 </head>
 <body>
 <div class="os-shell">
