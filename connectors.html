@@ -96,10 +96,51 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; animation:none!important; } }
 
+
+/* Shared OMNIX workspace navigation — persistent across pages */
+.app-shell{min-height:100dvh;display:grid;grid-template-columns:225px minmax(0,1fr);max-width:1600px;margin:0 auto;background:#fff;border:1px solid #e8e7e2}
+.om-sidebar{position:sticky;top:0;height:100dvh;min-height:560px;padding:22px 14px;background:#fbfbfa;border-right:1px solid #e8e7e2;display:flex;flex-direction:column;gap:7px;z-index:5}
+.om-brand{display:flex;align-items:center;gap:9px;padding:2px 8px 25px;color:#171715;font-size:16px;font-weight:850;letter-spacing:.15em}
+.om-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#a65e32;color:#fff;font-size:18px;letter-spacing:0}
+.om-nav-label{padding:14px 10px 4px;color:#99978f;font-size:9px;font-weight:800;letter-spacing:.13em}
+.om-nav{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:9px;color:#55534d!important;text-decoration:none!important;font-size:12px;font-weight:600}
+.om-nav:hover,.om-nav.active{background:#efeee9;color:#171715!important}
+.om-nav-icon{width:18px;text-align:center;font-size:15px;flex:none}
+.om-sidebar-foot{margin-top:auto;padding:12px 10px;color:#99978f;font-size:10px;line-height:1.5}
+.app-main{min-width:0}
+.app-main header{height:64px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e8e7e2!important;box-shadow:0 4px 18px rgba(20,20,16,.035)}
+.app-main .logo{font-size:14px;letter-spacing:.08em;color:#171715!important}
+.app-main .back{font-size:11px;padding:8px 11px}
+.app-main main{max-width:1160px!important;margin:0 auto!important;padding:28px 22px 64px!important}
+@media(max-width:700px){
+ .app-shell{grid-template-columns:58px minmax(0,1fr);border:0}
+ .om-sidebar{padding:17px 5px;min-height:100dvh}
+ .om-brand{justify-content:center;padding:0 0 20px;font-size:0}
+ .om-brand .om-mark{margin:0}
+ .om-nav-label,.om-nav-text,.om-sidebar-foot{display:none}
+ .om-nav{justify-content:center;padding:12px 3px}
+ .om-nav-icon{font-size:17px}
+ .app-main header{height:58px;padding:0 12px}
+ .app-main main{padding:20px 13px 44px!important}
+}
+@media(max-width:390px){.app-shell{grid-template-columns:52px minmax(0,1fr)}.om-sidebar{padding-left:3px;padding-right:3px}}
+
 </style>
 </head>
 <body>
-<header><div class="logo">OMNIX <span style="color:#a1a1aa;font-size:11px;letter-spacing:1px">CONNECT</span></div><a class="back" href="https://aryaone4565.github.io/omnix-ai/index.html">← Back to OMNIX</a></header>
+<div class="app-shell">
+<aside class="om-sidebar" aria-label="OMNIX navigation">
+ <div class="om-brand"><span class="om-mark">✳</span><span>OMNIX</span></div>
+ <div class="om-nav-label">WORKSPACE</div>
+ <a class="om-nav" href="./index.html"><span class="om-nav-icon">◷</span><span class="om-nav-text">Dashboard</span></a>
+ <a class="om-nav" href="./index.html"><span class="om-nav-icon">✧</span><span class="om-nav-text">Ask OMNIX</span></a>
+ <a class="om-nav" href="./analytics.html"><span class="om-nav-icon">▥</span><span class="om-nav-text">Analytics</span></a>
+ <a class="om-nav active" href="./connectors.html" aria-current="page"><span class="om-nav-icon">⌘</span><span class="om-nav-text">Connectors</span></a>
+ <a class="om-nav" href="./creator.html"><span class="om-nav-icon">▶</span><span class="om-nav-text">Creator Studio</span></a>
+ <div class="om-sidebar-foot">Your workspace<br>One place for your tools.</div>
+</aside>
+<div class="app-main">
+<header><div class="logo">CONNECTORS <span style="color:#a1a1aa;font-size:10px;letter-spacing:1px">WORKSPACE</span></div><a class="back" href="./index.html">← Dashboard</a></header>
 <main>
 <section class="hero"><div class="eyebrow">Extensible integration hub</div><h1>Your AI. Your tools.<br>One connector system.</h1><p>Explore planned integrations and keep a local list of remote MCP server configurations. The design is built to grow beyond today's apps.</p></section>
 <div class="notice"><strong>Connector setup:</strong> Gmail has its own connector. WhatsApp Business, Instagram and Facebook Messenger share a Meta authorization flow. Meta messaging requires a configured Meta developer app, eligible business assets and approved permissions. Custom server entries remain local drafts.</div>
@@ -188,6 +229,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </section>
 <p class="foot">OMNIX Connect · Connector configs are stored in this browser only · Never enter secrets into this preview.</p>
 </main>
+</div>
+</div>
 <script>
 const catalog=[
 {id:"gmail",name:"Gmail",icon:"📧",status:"BUILT",description:"Read, search and send email, with confirmation before sending.",caps:["Read email","Search","Send email"]},
