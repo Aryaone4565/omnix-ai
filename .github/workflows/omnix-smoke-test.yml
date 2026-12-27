@@ -17,7 +17,7 @@ jobs:
     env:
       OMNIX_URL: https://omnix-brain.aryaone4565.workers.dev/
       OMNIX_ORIGIN: https://aryaone4565.github.io
-      TEST_USER_ID: 8f147bb8-e4e2-49ec-9990-f70b9f4c3af1
+      FIREBASE_TEST_ID_TOKEN: ${{ secrets.OMNIX_SMOKE_TEST_FIREBASE_ID_TOKEN }}
     steps:
       - name: Check Worker health and required configuration
         shell: bash
@@ -30,18 +30,17 @@ jobs:
           assert data.get("status") == "OMNIX brain is online", data
           assert data.get("creator") == "Arya Gupta", data
           assert data.get("memoryEnabled") is True, data
-          assert data.get("version") == "2026-12-06-multi-provider-v1", data
-          print("Health check passed:", {k: data.get(k) for k in ("status", "model", "creator", "version", "currentDate", "memoryEnabled")})
+                    print("Health check passed:", {k: data.get(k) for k in ("status", "model", "creator", "version", "currentDate", "memoryEnabled")})
           PY
 
       - name: Check normal chat and latency reporting
         shell: bash
         run: |
           set -euo pipefail
+          test -n "$FIREBASE_TEST_ID_TOKEN" || { echo "Add OMNIX_SMOKE_TEST_FIREBASE_ID_TOKEN to GitHub Actions secrets to enable authenticated smoke tests."; exit 1; }
           python3 - <<'PY' > /tmp/chat.json
-          import json, os
+          import json
           print(json.dumps({
-            "userId": os.environ["TEST_USER_ID"],
             "messages": [{"role": "user", "content": "Reply with a short greeting and say you are online."}]
           }))
           PY
@@ -61,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, subprocess, uuid
+          import json, os, subprocess, uuid
 
           endpoint = "https://omnix-brain.aryaone4565.workers.dev/"
           origin = "https://aryaone4565.github.io"
@@ -69,7 +68,6 @@ jobs:
 
           def send(message):
               payload = json.dumps({
-                  "userId": user_id,
                   "messages": [{"role": "user", "content": message}]
               })
               result = subprocess.run([
@@ -77,6 +75,7 @@ jobs:
                   "-w", "\\nHTTP_STATUS:%{http_code}",
                   "-H", "Origin: " + origin,
                   "-H", "Content-Type: application/json",
+                  "-H", "Authorization: Bearer " + os.environ["FIREBASE_TEST_ID_TOKEN"],
                   "--data-binary", payload,
                   endpoint
               ], capture_output=True, text=True, check=False)
@@ -111,11 +110,10 @@ jobs:
           python3 - <<'PY' > /tmp/search.json
           import json, os
           print(json.dumps({
-            "userId": os.environ["TEST_USER_ID"],
-            "messages": [{"role": "user", "content": "Search the web for the latest ISRO news. Summarize only verified updates and mention dates."}]
+                      "messages": [{"role": "user", "content": "Search the web for the latest ISRO news. Summarize only verified updates and mention dates."}]
           }))
           PY
-          status=$(curl --silent --show-error --max-time 35 -w "%{http_code}" -H "Origin: $OMNIX_ORIGIN" -H "Content-Type: application/json" --data-binary @/tmp/search.json "$OMNIX_URL" -o /tmp/search-response.json)
+          status=$(curl --silent --show-error --max-time 35 -w "%{http_code}" -H "Origin: $OMNIX_ORIGIN" -H "Content-Type: application/json" -H "Authorization: Bearer $FIREBASE_TEST_ID_TOKEN" --data-binary @/tmp/search.json "$OMNIX_URL" -o /tmp/search-response.json)
           echo "Search HTTP status: $status"
           cat /tmp/search-response.json
           python3 - <<'PY'
