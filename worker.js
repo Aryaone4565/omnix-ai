@@ -656,7 +656,7 @@ async function searchWeb(env, query) {
   const attempts = providers.map(async ([name, run]) => {
     const raw = await Promise.race([
       Promise.resolve().then(run),
-      new Promise((_, reject) => setTimeout(() => reject(new Error(name + " timed out")), name === "Official ISRO" ? 3500 : 5200))
+      new Promise((_, reject) => setTimeout(() => reject(new Error(name + " timed out")), name === "Official ISRO" ? 3500 : name === "Bing Web RSS" ? 7000 : 5200))
     ]);
     return (raw || []).filter(item => item && item.title && item.url)
       .map(item => ({ ...item, _score: searchRelevance(item, query, newsRequest, isroRequest), _provider: name }))
