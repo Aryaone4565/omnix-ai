@@ -199,8 +199,8 @@ function getMessageText(body) {
 
 function shouldSearchWeb(message) {
   const text = String(message || "").trim();
-  return /\\b(search(?: the)? (?:web|website|websites|site|sites|online)|web search|look (?:this|that) up|look up|find online|find me (?:a )?(?:seller|store|shop|dealer|business)|find (?:a )?(?:seller|store|shop|dealer)|browse (?:the )?web|check online|search for|deep research|research online|investigate online|compare sources|multiple sources|latest|current news|today's news|recent news|breaking news|as of today|right now|current price|price today|weather today|current weather|who won|what happened today|recent updates|latest updates|latest version|current version)\\b/i.test(text) ||
-    /^(?:please\\s+)?(?:search|look up|browse|research)\\s+(?:for\\s+)?/i.test(text);
+  return /\b(search(?: the)? (?:web|website|websites|site|sites|online)|web search|look (?:this|that) up|look up|find online|find me (?:a )?(?:seller|store|shop|dealer|business)|find (?:a )?(?:seller|store|shop|dealer)|browse (?:the )?web|check online|search for|deep research|research online|investigate online|compare sources|multiple sources|latest|current news|today's news|recent news|breaking news|as of today|right now|current price|price today|weather today|current weather|who won|what happened today|recent updates|latest updates|latest version|current version)\b/i.test(text) ||
+    /^(?:please\s+)?(?:search|look up|browse|research)\s+(?:for\s+)?/i.test(text);
 }
 function decodeHtml(value) {
   return String(value || "")
@@ -275,17 +275,17 @@ async function searchWikipedia(query) {
 
 
 function cleanSearchQuery(query) {
-  const original = String(query || "").trim().replace(/\\s+/g, " ");
-  let q = original.replace(/^(?:hey\\s+omnix[,! ]*)?/i, "");
-  q = q.replace(/^(?:(?:i(?:'ll| will| want to| need you to)\\s+)?(?:please\\s+)?(?:can you\\s+)?)(?:search(?:\\s+(?:the\\s+)?(?:web|website|websites|site|sites|online))?|browse(?:\\s+(?:the\\s+)?web)?|look\\s+up|find\\s+online|check\\s+online)\\s+(?:for\\s+)?/i, "");
-  q = q.replace(/^(?:tell me|show me|give me|find me)\\s+(?:about\\s+)?/i, "");
-  q = q.replace(/^(?:a\\s+)?(?:seller|store|shop|dealer)\\s+(?:who\\s+)?sells?\\s+/i, "");
-  q = q.split(/[.!?]\\s+(?:summari[sz]e|please|only|include|mention|tell me|provide|explain|write|return)\\b/i)[0];
-  q = q.replace(/^(?:the\\s+)?(?:latest|current|recent|newest|today'?s?|today)\\s+/i, "");
-  q = q.replace(/\\b(?:latest|current|recent|breaking|today'?s?|right now|as of today)\\b/ig, " ");
-  q = q.replace(/\\b(?:news|updates|articles|information|stories)\\b/ig, " ");
-  q = q.replace(/^(?:about|on|for)\\s+/i, "");
-  q = q.replace(/[.!?]+$/, "").replace(/\\s+/g, " ").trim();
+  const original = String(query || "").trim().replace(/\s+/g, " ");
+  let q = original.replace(/^(?:hey\s+omnix[,! ]*)?/i, "");
+  q = q.replace(/^(?:(?:i(?:'ll| will| want to| need you to)\s+)?(?:please\s+)?(?:can you\s+)?)(?:search(?:\s+(?:the\s+)?(?:web|website|websites|site|sites|online))?|browse(?:\s+(?:the\s+)?web)?|look\s+up|find\s+online|check\s+online)\s+(?:for\s+)?/i, "");
+  q = q.replace(/^(?:tell me|show me|give me|find me)\s+(?:about\s+)?/i, "");
+  q = q.replace(/^(?:a\s+)?(?:seller|store|shop|dealer)\s+(?:who\s+)?sells?\s+/i, "");
+  q = q.split(/[.!?]\s+(?:summari[sz]e|please|only|include|mention|tell me|provide|explain|write|return)\b/i)[0];
+  q = q.replace(/^(?:the\s+)?(?:latest|current|recent|newest|today'?s?|today)\s+/i, "");
+  q = q.replace(/\b(?:latest|current|recent|breaking|today'?s?|right now|as of today)\b/ig, " ");
+  q = q.replace(/\b(?:news|updates|articles|information|stories)\b/ig, " ");
+  q = q.replace(/^(?:about|on|for)\s+/i, "");
+  q = q.replace(/[.!?]+$/, "").replace(/\s+/g, " ").trim();
   return (q || original).slice(0, 300);
 }
 const SEARCH_STOP_WORDS = new Set([
