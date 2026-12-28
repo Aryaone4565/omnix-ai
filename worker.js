@@ -507,14 +507,110 @@ async function fetchSearchPage(source) {
   } catch { return ""; }
 }
 
+
+function extractSpecifiedWebsiteTargets(message) {
+  const text = String(message || "");
+  const matches = text.match(/https?:\/\/[^\s<>"']+|www\.[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>"']*)?|(?<![@\w])(?:[a-z0-9-]+\.)+(?:com|in|org|net|edu|gov|io|ai|co|uk|de|jp|dev|app|tech|store|info|biz)(?:\/[^\s<>"']*)?/gi) || [];
+  const urls = [];
+  const domains = [];
+  for (let raw of matches) {
+    raw = raw.replace(/[),.;!?]+$/, "");
+    try {
+      const url = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
+      const host = url.hostname.toLowerCase();
+      if (!host || host.includes("..") || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) continue;
+      if (!domains.includes(host)) domains.push(host);
+      if (!urls.includes(url.href)) urls.push(url.href);
+    } catch {}
+  }
+  return { urls: urls.slice(0, 4), domains: domains.slice(0, 4) };
+}
+
+function isSafePublicWebsiteUrl(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return false;
+    if (url.port && !["80", "443"].includes(url.port)) return false;
+    if (!host || host === "localhost" || !host.includes(".") ||
+        host.endsWith(".local") || host.endsWith(".internal") ||
+        host === "metadata.google.internal" ||
+        /^(?:127\.|10\.|192\.168\.|169\.254\.|0\.|224\.|240\.)/.test(host) ||
+        /^172\.(?:1[6-9]|2\d|3[01])\./.test(host) ||
+        /^\[?(?:0*:)*0*1\]?$/i.test(host) || host.includes(":")) return false;
+    return true;
+  } catch { return false; }
+}
+
+async function fetchSpecifiedWebsite(rawUrl) {
+  try {
+    let current = new URL(rawUrl);
+    if (!isSafePublicWebsiteUrl(current.href)) return null;
+    let response;
+    for (let hop = 0; hop <= 4; hop++) {
+      response = await fetch(current.href, {
+        redirect: "manual",
+        headers: {
+          "Accept": "text/html,application/xhtml+xml",
+          "User-Agent": "Mozilla/5.0 (compatible; OMNIX/1.0; website research)"
+        },
+        signal: AbortSignal.timeout(7500)
+      });
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+        if (!location || hop === 4) return null;
+        const next = new URL(location, current);
+        if (!isSafePublicWebsiteUrl(next.href)) return null;
+        current = next;
+        continue;
+      }
+      break;
+    }
+    if (!response?.ok || !/text\/html|application\/xhtml/i.test(response.headers.get("content-type") || "")) return null;
+    const html = (await response.text()).slice(0, 900000);
+    const title = stripHtml((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || current.hostname);
+    const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+    let description = "";
+    for (const tag of metaTags) {
+      const name = tag.match(/\b(?:name|property)\s*=\s*["'](?:description|og:description)["']/i);
+      const value = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (name && value) { description = stripHtml(value); break; }
+    }
+    const articleHtml = html
+      .replace(/<(script|style|noscript|svg|nav|footer|header|aside|form|button)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<!--([\s\S]*?)-->/g, " ");
+    const pageText = stripHtml(articleHtml).slice(0, 7000);
+    const excerpt = (pageText.length > 260 ? pageText : description).slice(0, 3000);
+    if (!excerpt) return null;
+    return {
+      title: title.slice(0, 240),
+      url: current.href,
+      description: description.slice(0, 700),
+      excerpt,
+      publishedAt: extractPublishedDate(html),
+      provider: "User-specified website",
+      relevance: 100
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
 async function searchWeb(env, query) {
   const startedAt = Date.now();
-  const cleanedQuery = cleanSearchQuery(query);
+  const specifiedSites = extractSpecifiedWebsiteTargets(query);
+  const cleanedQuery = cleanSearchQuery(query)
+    .replace(/https?:\/\/[^\s]+|www\.[a-z0-9.-]+\.[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|in|org|net|edu|gov|io|ai|co|uk|de|jp|dev|app|tech|store|info|biz)/gi, " ")
+    .replace(/\s+/g, " ").trim() || cleanSearchQuery(query);
   const newsRequest = isNewsQueryText(query);
   const isroRequest = isIsroQuery(query);
   const providers = [];
   if (isroRequest) providers.push(["Official ISRO", () => searchIsroOfficial()]);
   providers.push(["DuckDuckGo", () => searchDuckDuckGo(cleanedQuery)]);
+  // Search within every explicitly named domain as well as the general web.
+  for (const domain of specifiedSites.domains.slice(0, 3)) {
+    providers.push(["Specified site " + domain, () => searchDuckDuckGo("site:" + domain + " " + cleanedQuery)]);
+  }
   providers.push(["Google News RSS", () => searchGoogleNewsRSS(cleanedQuery)]);
   if (!newsRequest) providers.push(["Wikipedia", () => searchWikipedia(cleanedQuery)]);
 
@@ -540,6 +636,10 @@ async function searchWeb(env, query) {
     return b._score - a._score;
   });
 
+  // Fetch URLs/domains the user explicitly named, rather than relying only on search-engine indexes.
+  const directPages = await Promise.all(specifiedSites.urls.map(fetchSpecifiedWebsite));
+  for (const page of directPages) if (page) combined.unshift({ ...page, _score: 100, _provider: "User-specified website" });
+
   const sources = [], seenUrls = new Set(), seenTitles = new Set();
   for (const item of combined) {
     let normalizedUrl;
@@ -554,6 +654,7 @@ async function searchWeb(env, query) {
     sources.push({
       title: String(item.title).slice(0,240), url: normalizedUrl,
       description: String(item.description || "").slice(0,700),
+      excerpt: String(item.excerpt || ""),
       publishedAt: parsedDate(item.publishedAt), provider: item._provider, relevance: item._score
     });
     if (sources.length >= 8) break;
@@ -561,6 +662,7 @@ async function searchWeb(env, query) {
 
   // Read up to five result pages for evidence beyond search snippets.
   const enriched = await Promise.all(sources.slice(0,5).map(async source => {
+    if (source.excerpt) return source;
     const page = await fetchSearchPage(source);
     return page ? { ...source, pageTitle: page.title, excerpt: page.excerpt } : source;
   }));
