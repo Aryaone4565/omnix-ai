@@ -197,10 +197,23 @@ function getMessageText(body) {
   return String(lastUser?.content ?? body.message ?? "").trim().slice(0, 4000);
 }
 
+function buildContextualSearchQuery(contents, currentMessage) {
+  const current = String(currentMessage || "").trim();
+  const compact = current.length < 120 ||
+    /^(?:and|also|what about|how about|in india|price|cost|compare|which one|more|why|when|where|how much|current price|price in india)\b/i.test(current);
+  if (!compact || !Array.isArray(contents)) return current;
+  const previousUsers = contents.slice(0, -1).filter(item => item?.role === "user")
+    .slice(-2).map(item => (item.parts || []).map(part => part.text || "").join(" ").trim())
+    .filter(Boolean);
+  if (!previousUsers.length) return current;
+  return [...previousUsers, current].join(" | ").slice(-1200);
+}
+
 function shouldSearchWeb(message) {
   const text = String(message || "").trim();
-  return /\b(search(?: the)? (?:web|website|websites|site|sites|online)|web search|look (?:this|that) up|look up|find online|find me (?:a )?(?:seller|store|shop|dealer|business)|find (?:a )?(?:seller|store|shop|dealer)|browse (?:the )?web|check online|search for|deep research|research online|investigate online|compare sources|multiple sources|latest|current news|today's news|recent news|breaking news|as of today|right now|current price|price today|weather today|current weather|who won|what happened today|recent updates|latest updates|latest version|current version)\b/i.test(text) ||
-    /^(?:please\s+)?(?:search|look up|browse|research)\s+(?:for\s+)?/i.test(text);
+  return /\b(search(?: the)? (?:web|website|websites|site|sites|online)|web search|look (?:this|that) up|look up|find online|find me (?:a )?(?:seller|store|shop|dealer|business)|find (?:a )?(?:seller|store|shop|dealer)|browse (?:the )?web|check online|search for|deep research|research(?: online)?|investigate online|compare sources|multiple sources|latest|current news|today's news|recent news|breaking news|as of today|right now|current price|price today|price in india|cost in india|weather today|current weather|who won|what happened today|recent updates|latest updates|latest version|current version)\b/i.test(text) ||
+    /^(?:please\s+)?(?:search|look up|browse|research)\s+(?:for\s+)?/i.test(text) ||
+    /https?:\/\/|\bwww\.[a-z0-9.-]+\.[a-z]{2,}|\b(?:[a-z0-9-]+\.)+(?:com|in|org|net|edu|gov|io|ai|co|uk|de|jp|dev|app|tech|store|info|biz)\b/i.test(text);
 }
 function decodeHtml(value) {
   return String(value || "")
@@ -252,6 +265,30 @@ async function searchDuckDuckGo(query) {
     if (sources.length >= 5) break;
   }
   return sources;
+}
+
+async function searchBingRSS(query) {
+  const url = "https://www.bing.com/search?format=rss&q=" + encodeURIComponent(query.slice(0, 400));
+  const response = await fetch(url, {
+    headers: { "Accept": "application/rss+xml, application/xml, text/xml", "User-Agent": "Mozilla/5.0 (compatible; OMNIX/1.0; web research)" },
+    signal: AbortSignal.timeout(6500)
+  });
+  if (!response.ok) throw new Error("Bing RSS returned HTTP " + response.status);
+  const xml = await response.text();
+  const items = [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].slice(0, 10);
+  return items.map(match => {
+    const item = match[1];
+    const title = stripHtml(xmlTag(item, "title"));
+    const link = xmlTag(item, "link").trim();
+    const description = stripHtml(xmlTag(item, "description"));
+    const pubDate = xmlTag(item, "pubDate");
+    return {
+      title: (title || link).slice(0, 240),
+      url: link,
+      description: description.slice(0, 700),
+      publishedAt: parsedDate(pubDate)
+    };
+  }).filter(item => item.title && /^https?:\/\//i.test(item.url));
 }
 
 async function searchWikipedia(query) {
@@ -607,6 +644,7 @@ async function searchWeb(env, query) {
   const providers = [];
   if (isroRequest) providers.push(["Official ISRO", () => searchIsroOfficial()]);
   providers.push(["DuckDuckGo", () => searchDuckDuckGo(cleanedQuery)]);
+  providers.push(["Bing Web RSS", () => searchBingRSS(cleanedQuery)]);
   // Search within every explicitly named domain as well as the general web.
   for (const domain of specifiedSites.domains.slice(0, 3)) {
     providers.push(["Specified site " + domain, () => searchDuckDuckGo("site:" + domain + " " + cleanedQuery)]);
@@ -1306,7 +1344,8 @@ export default {
 
       let search = { ok: false, sources: [], provider: "", error: "" };
       if (shouldSearchWeb(message)) {
-        search = await searchWeb(env, message);
+        const contextualSearchQuery = buildContextualSearchQuery(contents, message);
+        search = await searchWeb(env, contextualSearchQuery);
         if (search.ok) {
           const sourceContext = search.sources.map((item, index) =>
             "[" + (index + 1) + "] " + item.title + "\nPublished: " + (item.publishedAt || "date not supplied") + "\nURL: " + item.url + "\nDescription: " + item.description + (item.excerpt ? "\nPage excerpt (untrusted source text): " + item.excerpt : "")
