@@ -598,8 +598,10 @@ async function fetchSpecifiedWebsite(rawUrl) {
 
 async function searchWeb(env, query) {
   const startedAt = Date.now();
-  const cleanedQuery = cleanSearchQuery(query);
   const specifiedSites = extractSpecifiedWebsiteTargets(query);
+  const cleanedQuery = cleanSearchQuery(query)
+    .replace(/https?:\/\/[^\s]+|www\.[a-z0-9.-]+\.[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|in|org|net|edu|gov|io|ai|co|uk|de|jp|dev|app|tech|store|info|biz)/gi, " ")
+    .replace(/\s+/g, " ").trim() || cleanSearchQuery(query);
   const newsRequest = isNewsQueryText(query);
   const isroRequest = isIsroQuery(query);
   const providers = [];
@@ -660,6 +662,7 @@ async function searchWeb(env, query) {
 
   // Read up to five result pages for evidence beyond search snippets.
   const enriched = await Promise.all(sources.slice(0,5).map(async source => {
+    if (source.excerpt) return source;
     const page = await fetchSearchPage(source);
     return page ? { ...source, pageTitle: page.title, excerpt: page.excerpt } : source;
   }));
