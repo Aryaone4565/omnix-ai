@@ -1192,7 +1192,7 @@ export default {
       const requestedProvider = ["gemini","cloudflare","groq","openrouter","cohere"].includes(aiSettings.provider) ? aiSettings.provider : "gemini";
       const aiMode = aiSettings.mode === "auto" ? "auto" : "manual";
       // Reserve the shared Gemini budget for Auto mode, where Gemini may be selected as a fallback.
-      const quota = await consumeDailyQuota(env.OMNIX_DB, userId, requestedProvider);
+      const quota = await consumeDailyQuota(env.OMNIX_DB, userId, aiMode === "auto" ? "auto" : requestedProvider);
       if (!quota.trackingAvailable) {
         return json({ error: "OMNIX usage protection is temporarily unavailable. Please try again shortly." }, 503);
       }
