@@ -30,7 +30,7 @@ class BrowserActivity:ComponentActivity(){
  val brand=TextView(this).apply{text="✳ OMNIX HUB";textSize=16f;setTextColor(Color.rgb(20,20,20));setPadding(5,5,5,8)}
  val row=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL}
  fun btn(t:String,fn:()->Unit)=Button(this).apply{text=t;textSize=12f;isAllCaps=false;setTextColor(Color.rgb(30,30,30));setBackgroundColor(Color.rgb(242,242,246));setOnClickListener{fn()}}
- address=EditText(this).apply{singleLine=true;textSize=13f;setTextColor(Color.BLACK);setHintTextColor(Color.GRAY);hint="Search or enter website";setPadding(10,0,10,0);setBackgroundColor(Color.rgb(246,246,249));imeOptions=EditorInfo.IME_ACTION_GO;setOnEditorActionListener{_,a,_->if(a==EditorInfo.IME_ACTION_GO){go(text.toString());true}else false}}
+ address=EditText(this).apply{isSingleLine=true;textSize=13f;setTextColor(Color.BLACK);setHintTextColor(Color.GRAY);hint="Search or enter website";setPadding(10,0,10,0);setBackgroundColor(Color.rgb(246,246,249));imeOptions=EditorInfo.IME_ACTION_GO;setOnEditorActionListener{_,a,_->if(a==EditorInfo.IME_ACTION_GO){go(text.toString());true}else false}}
  row.addView(btn("‹"){if(::web.isInitialized&&web.canGoBack())web.goBack()},LinearLayout.LayoutParams(dp(38),dp(42)))
  row.addView(btn("›"){if(::web.isInitialized&&web.canGoForward())web.goForward()},LinearLayout.LayoutParams(dp(38),dp(42)))
  row.addView(address,LinearLayout.LayoutParams(0,dp(42),1f));row.addView(btn("↻"){web.reload()},LinearLayout.LayoutParams(dp(42),dp(42)))
