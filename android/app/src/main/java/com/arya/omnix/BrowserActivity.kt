@@ -37,7 +37,7 @@ class BrowserActivity:ComponentActivity(){
  web.webChromeClient=object:WebChromeClient(){override fun onProgressChanged(v:WebView,p:Int){bar.progress=p;bar.visibility=if(p in 1..99)View.VISIBLE else View.GONE};override fun onReceivedTitle(v:WebView,t:String){if(address.text.isNullOrBlank())address.hint=t}}
  root.addView(web,LinearLayout.LayoutParams(-1,0,1f))
  val bottom=LinearLayout(this).apply{setPadding(10,5,10,7);setBackgroundColor(Color.rgb(17,23,38))}
- bottom.addView(btn("⌂ OMNIX Home"){web.loadUrl("https://aryaone4565.github.io/omnix-ai/browser.html")},LinearLayout.LayoutParams(0,dp(44),1f))
+ bottom.addView(btn("⌂ OMNIX Home"){finish()},LinearLayout.LayoutParams(0,dp(44),1f))
  bottom.addView(btn("Share"){val i=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,web.url?:"")};startActivity(Intent.createChooser(i,"Share page"))},LinearLayout.LayoutParams(dp(90),dp(44)))
  root.addView(bottom);setContentView(root);go(intent.getStringExtra(EXTRA_URL)?:"https://www.google.com/")
  }
