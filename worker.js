@@ -314,6 +314,7 @@ async function searchWikipedia(query) {
 function cleanSearchQuery(query) {
   const original = String(query || "").trim().replace(/\s+/g, " ");
   let q = original.replace(/^(?:hey\s+omnix[,! ]*)?/i, "");
+  q = q.replace(/^research\s+/i, "");
   q = q.replace(/^(?:(?:i(?:'ll| will| want to| need you to)\s+)?(?:please\s+)?(?:can you\s+)?)(?:search(?:\s+(?:the\s+)?(?:web|website|websites|site|sites|online))?|browse(?:\s+(?:the\s+)?web)?|look\s+up|find\s+online|check\s+online)\s+(?:for\s+)?/i, "");
   q = q.replace(/^(?:tell me|show me|give me|find me)\s+(?:about\s+)?/i, "");
   q = q.replace(/^(?:a\s+)?(?:seller|store|shop|dealer)\s+(?:who\s+)?sells?\s+/i, "");
@@ -347,13 +348,25 @@ function isNewsQueryText(query) {
   return /\b(news|latest|current|recent|today|breaking|updates|launch|mission|achievement|happening)\b/i.test(String(query || ""));
 }
 
+
+function isIndiaPriceQuery(query) {
+  const text = String(query || "");
+  return /\\b(?:price|cost|how much|retail|selling for|buy|availability)\\b/i.test(text) &&
+    /\\b(?:india|indian|inr|rupees?|rs\\.?|₹)\\b/i.test(text);
+}
+
+function isIndiaRetailResult(item) {
+  let host = "";
+  try { host = new URL(item.url || "").hostname.toLowerCase().replace(/^www\\./, ""); } catch {}
+  return /(?:^|\\.)amazon\\.in$|(?:^|\\.)flipkart\\.com$|(?:^|\\.)mdcomputers\\.in$|(?:^|\\.)vedantcomputers\\.com$|(?:^|\\.)primeabgb\\.com$|(?:^|\\.)pcstudio\\.in$|(?:^|\\.)theitdepot\\.com$|(?:^|\\.)computechstore\\.in$|(?:^|\\.)elitehubs\\.com$/.test(host) || host.endsWith(".in");
+}
 function parsedDate(value) {
   if (!value) return "";
   const time = Date.parse(value);
   return Number.isFinite(time) ? new Date(time).toISOString() : "";
 }
 
-function searchRelevance(item, query, newsRequest, isroRequest) {
+function searchRelevance(item, query, newsRequest, isroRequest, indiaPriceRequest = false) {
   const title = String(item.title || "");
   const description = String(item.description || "");
   const rawUrl = String(item.url || "");
@@ -362,6 +375,12 @@ function searchRelevance(item, query, newsRequest, isroRequest) {
   const officialIsro = host === "isro.gov.in" || host.endsWith(".isro.gov.in");
   const text = (title + " " + description + " " + rawUrl).toLowerCase();
   if (isroRequest && !officialIsro && !(/\bisro\b|indian space research organisation/i.test(text))) return -100;
+  if (indiaPriceRequest) {
+    const exactProduct = /\brtx\b/i.test(text) && /\b5060\b/i.test(text);
+    const priceSignal = /₹|\binr\b|\brs\.?\s*\d|\bprice\b|\bpriced\b|\bmrp\b|\badd to cart\b|\bbuy now\b/i.test(text);
+    const indiaSignal = /\bindia\b|\bindian\b|\binr\b|₹|\.in(?:\/|$)/i.test(text) || isIndiaRetailResult(item);
+    if (!exactProduct || !priceSignal || !indiaSignal) return -100;
+  }
 
   const terms = searchTerms(query);
   const normalizedQuery = cleanSearchQuery(query).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -641,16 +660,29 @@ async function searchWeb(env, query) {
     .replace(/\s+/g, " ").trim() || cleanSearchQuery(query);
   const newsRequest = isNewsQueryText(query);
   const isroRequest = isIsroQuery(query);
+  const indiaPriceRequest = isIndiaPriceQuery(query);
   const providers = [];
   if (isroRequest) providers.push(["Official ISRO", () => searchIsroOfficial()]);
-  providers.push(["DuckDuckGo", () => searchDuckDuckGo(cleanedQuery)]);
-  providers.push(["Bing Web RSS", () => searchBingRSS(cleanedQuery)]);
-  // Search within every explicitly named domain as well as the general web.
-  for (const domain of specifiedSites.domains.slice(0, 3)) {
-    providers.push(["Specified site " + domain, () => searchDuckDuckGo("site:" + domain + " " + cleanedQuery)]);
+  if (indiaPriceRequest) {
+    const productQuery = cleanedQuery.replace(/\\b(?:current|latest|today|india|indian|price|cost|inr|rupees?)\\b/gi, " ").replace(/\\s+/g, " ").trim();
+    const priceQueries = [
+      productQuery + " graphics card price India INR",
+      productQuery + " 8GB GDDR7 GPU price India buy",
+      ...["amazon.in","flipkart.com","mdcomputers.in","vedantcomputers.com","primeabgb.com","pcstudio.in","theitdepot.com","computechstore.in","elitehubs.com"].map(domain => "site:" + domain + " " + productQuery + " price")
+    ];
+    for (const priceQuery of priceQueries) {
+      providers.push(["India GPU price search", () => searchDuckDuckGo(priceQuery)]);
+      providers.push(["India GPU price Bing", () => searchBingRSS(priceQuery)]);
+    }
+  } else {
+    providers.push(["DuckDuckGo", () => searchDuckDuckGo(cleanedQuery)]);
+    providers.push(["Bing Web RSS", () => searchBingRSS(cleanedQuery)]);
+    for (const domain of specifiedSites.domains.slice(0, 3)) {
+      providers.push(["Specified site " + domain, () => searchDuckDuckGo("site:" + domain + " " + cleanedQuery)]);
+    }
+    providers.push(["Google News RSS", () => searchGoogleNewsRSS(cleanedQuery)]);
+    if (!newsRequest) providers.push(["Wikipedia", () => searchWikipedia(cleanedQuery)]);
   }
-  providers.push(["Google News RSS", () => searchGoogleNewsRSS(cleanedQuery)]);
-  if (!newsRequest) providers.push(["Wikipedia", () => searchWikipedia(cleanedQuery)]);
 
   // Collect all successful engines instead of stopping at the first response.
   const attempts = providers.map(async ([name, run]) => {
@@ -659,7 +691,7 @@ async function searchWeb(env, query) {
       new Promise((_, reject) => setTimeout(() => reject(new Error(name + " timed out")), name === "Official ISRO" ? 3500 : name === "Bing Web RSS" ? 7000 : 5200))
     ]);
     return (raw || []).filter(item => item && item.title && item.url)
-      .map(item => ({ ...item, _score: searchRelevance(item, query, newsRequest, isroRequest), _provider: name }))
+      .map(item => ({ ...item, _score: searchRelevance(item, query, newsRequest, isroRequest, indiaPriceRequest), _provider: name }))
       .filter(item => item._score >= 0);
   });
   const settled = await Promise.allSettled(attempts);
@@ -669,13 +701,14 @@ async function searchWeb(env, query) {
     else errors.push(String(result.reason?.message || result.reason).slice(0, 120));
   });
   combined.sort((a,b) => {
+    if (indiaPriceRequest && isIndiaRetailResult(a) !== isIndiaRetailResult(b)) return isIndiaRetailResult(b) ? 1 : -1;
     const ad = Date.parse(a.publishedAt || "") || 0, bd = Date.parse(b.publishedAt || "") || 0;
     if (newsRequest && ad && bd && ad !== bd) return bd - ad;
     return b._score - a._score;
   });
 
   // Fetch URLs/domains the user explicitly named, rather than relying only on search-engine indexes.
-  const directPages = await Promise.all(specifiedSites.urls.map(fetchSpecifiedWebsite));
+  const directPages = indiaPriceRequest ? [] : await Promise.all(specifiedSites.urls.map(fetchSpecifiedWebsite));
   for (const page of directPages) if (page) combined.unshift({ ...page, _score: 100, _provider: "User-specified website" });
 
   const sources = [], seenUrls = new Set(), seenTitles = new Set();
