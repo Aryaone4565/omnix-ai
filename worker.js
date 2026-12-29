@@ -397,7 +397,7 @@ function searchRelevance(item, query, newsRequest, isroRequest, indiaPriceReques
 
   const matched = terms.filter(term => {
     if (term === "isro") return /\bisro\b|indian space research organisation/i.test(text);
-    return new RegExp("\b" + term + "\b", "i").test(text);
+    return new RegExp("\\b" + term + "\\b", "i").test(text);
   });
   if (!officialIsro && terms.length) {
     const minimum = terms.length >= 4 ? 2 : 1;
@@ -409,7 +409,7 @@ function searchRelevance(item, query, newsRequest, isroRequest, indiaPriceReques
   if (terms.length === 1 && normalizedTitle === normalizedQuery) score += 8;
   score += terms.filter(term => {
     if (term === "isro") return /\bisro\b|indian space research organisation/i.test(title);
-    return new RegExp("\b" + term + "\b", "i").test(title);
+    return new RegExp("\\b" + term + "\\b", "i").test(text);
   }).length * 2;
 
   const publishedAt = parsedDate(item.publishedAt);
