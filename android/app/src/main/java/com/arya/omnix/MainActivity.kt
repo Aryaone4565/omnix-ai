@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.PermissionRequest
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -43,6 +44,8 @@ class MainActivity : ComponentActivity() {
         webView.settings.mediaPlaybackRequiresUserGesture = true
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = false
+
+        webView.addJavascriptInterface(OmnixBrowserBridge(), "OmnixBrowser")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -93,6 +96,15 @@ class MainActivity : ComponentActivity() {
             webView.loadUrl("https://aryaone4565.github.io/omnix-ai/")
         } else {
             webView.restoreState(savedInstanceState)
+        }
+    }
+
+    inner class OmnixBrowserBridge {
+        @JavascriptInterface
+        fun open(url: String) {
+            val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+            if (uri.scheme != "https" || uri.host.isNullOrBlank()) return
+            runOnUiThread { startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra(BrowserActivity.EXTRA_URL, uri.toString())) }
         }
     }
 
