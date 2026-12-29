@@ -1,18 +1,51 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OMNIX HUB Browser</title><style>
-:root{color-scheme:light;--ink:#111827;--muted:#667085;--line:#e7e9ee}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:900;letter-spacing:.2em;font-size:21px;color:#111827}.tag{font-size:10px;color:#5148c8;border:1px solid #dedbff;background:#f7f6ff;padding:5px 9px;border-radius:30px}
-h1{font-size:30px;letter-spacing:-.04em;margin:45px 0 8px;color:#111827}p{color:var(--muted);line-height:1.6}
-.search{display:flex;gap:8px;margin:24px 0}.search input{flex:1;min-width:0;background:#fff;color:#111827;border:1px solid #d9dee8;border-radius:13px;padding:14px;outline:none}.search input:focus{border-color:#8b83e8;box-shadow:0 0 0 3px #eeecff}.search input::placeholder{color:#8b93a3}
-.search button{background:#5148c8;color:#fff;border:0;border-radius:13px;padding:13px 16px;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.site{background:#fff;color:#111827;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;min-height:76px;font-weight:700;box-shadow:0 2px 8px #10182808}.site:active{background:#f7f7ff}.site small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
-.note{margin-top:24px;padding:14px;background:#f8f9fb;border:1px solid #e8ebf1;border-radius:14px;color:#596579;font-size:12px;line-height:1.6}.note b{color:#202938}
-</style></head><body>
-<header><div class="logo">✳ OMNIX</div><span class="tag">HUB · BROWSER</span></header><h1>Your web, one place.</h1><p>Search the web or open your favourite websites inside OMNIX.</p>
-<form class="search" id="f"><input id="q" placeholder="Search or enter website address"><button>Go ↗</button></form>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMNIX HUB Browser</title>
+<style>
+:root{color-scheme:light;--ink:#111827;--muted:#667085;--line:#e7e9ee;--violet:#6258d6}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:14px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#fff;overflow:hidden}
+#home{height:100%;overflow:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:900;letter-spacing:.2em;font-size:21px}.tag{font-size:10px;color:#5148c8;border:1px solid #dedbff;background:#f7f6ff;padding:5px 9px;border-radius:30px}
+h1{font-size:30px;letter-spacing:-.04em;margin:45px 0 8px}p{color:var(--muted);line-height:1.6}
+.search{display:flex;gap:8px;margin:24px 0}.search input{flex:1;min-width:0;background:#fff;color:#111827;border:1px solid #d9dee8;border-radius:13px;padding:14px;outline:none}.search button{background:var(--violet);color:#fff;border:0;border-radius:13px;padding:13px 16px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.site{background:#fff;color:#111827;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;min-height:76px;font-weight:700}.site small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+.note{margin-top:24px;padding:14px;background:#f8f9fb;border:1px solid #e8ebf1;border-radius:14px;color:#596579;font-size:12px;line-height:1.6}
+#browser{display:none;height:100%;width:100%;flex-direction:column;background:#fff}#bar{height:54px;display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #e7e9ee;flex-shrink:0}#back,#homeBtn{border:0;background:#f2f3f7;border-radius:10px;padding:9px 12px;color:#202938}#address{flex:1;min-width:0;border:1px solid #d9dee8;border-radius:10px;padding:10px;color:#111827;background:#fff}#openNew{border:0;border-radius:10px;background:#f2f3f7;padding:9px;color:#202938}#web{border:0;width:100%;height:calc(100% - 54px);background:white;flex:1}
+#orb{position:fixed;z-index:9999;right:20px;bottom:24px;width:60px;height:60px;border:0;border-radius:50%;background:radial-gradient(circle at 28% 25%,#fff 0%,#a5f3fc 8%,#60a5fa 28%,#8b5cf6 62%,#312e81 100%);box-shadow:0 5px 25px #6258d677,0 0 0 7px #8b5cf61a;cursor:grab;touch-action:none;display:none}
+#orb:after{content:"";position:absolute;inset:-5px;border:1px solid #8b5cf655;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.35}}
+#panel{display:none;position:fixed;z-index:9998;right:14px;bottom:96px;width:min(330px,calc(100vw - 28px));background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 18px 55px #10182835;padding:15px;color:#111827}
+#panel h2{font-size:16px;margin:0 0 7px}#panel p{font-size:12px;margin:0 0 10px;color:#667085}#pageUrl{font-size:11px;overflow-wrap:anywhere;background:#f6f7fb;padding:9px;border-radius:9px;margin-bottom:10px}
+.panelActions{display:flex;gap:8px;flex-wrap:wrap}.panelActions button{border:0;border-radius:10px;padding:10px 12px;font-weight:650;background:#6258d6;color:#fff}.panelActions button.secondary{background:#f0efff;color:#5148c8}
+#closePanel{float:right;border:0;background:transparent;font-size:19px;color:#667085}
+</style></head>
+<body>
+<section id="home"><header class="top"><div class="logo">✳ OMNIX</div><span class="tag">HUB · BROWSER</span></header><h1>Your web, one place.</h1><p>Search the web or open a website inside OMNIX.</p>
+<form class="search" id="f"><input id="q" placeholder="Search or enter website address" autocomplete="url"><button>Go ↗</button></form>
 <div class="grid"><button class="site" data-url="https://www.instagram.com/">◎ Instagram<small>Feed, stories and messages</small></button><button class="site" data-url="https://web.whatsapp.com/">◉ WhatsApp Web<small>Your chats on the web</small></button><button class="site" data-url="https://www.youtube.com/">▶ YouTube<small>Videos and subscriptions</small></button><button class="site" data-url="https://www.google.com/">G Google<small>Search the web</small></button></div>
-<div class="note"><b>Safe browsing:</b> Sign in only on the real website. OMNIX does not collect passwords. Some websites may restrict embedded browsers or require their official app. OMNIX cannot automatically read personal Instagram DMs.</div>
+<div class="note"><b>Note:</b> Some websites block being displayed inside another page. If one does, use the ↗ button to open it in a new tab. OMNIX cannot automatically read personal Instagram DMs.</div></section>
+<section id="browser"><div id="bar"><button id="back" title="Back">←</button><button id="homeBtn" title="Home">⌂</button><input id="address" aria-label="Website address"><button id="openNew" title="Open in new tab">↗</button></div><iframe id="web" title="Website" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>
+<button id="orb" aria-label="Open OMNIX assistant" title="OMNIX assistant"></button>
+<aside id="panel"><button id="closePanel" aria-label="Close">×</button><h2>✳ OMNIX Assistant</h2><p>You're browsing with OMNIX. Copy the page link or open OMNIX chat to ask about content you provide.</p><div id="pageUrl">No page open</div><div class="panelActions"><button id="copyUrl">Copy page link</button><button class="secondary" id="chat">Open OMNIX AI</button></div></aside>
 <script>
-function go(v){v=(v||"").trim();if(!v)return;if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v=v.includes(".")&&!v.includes(" ")?"https://"+v:"https://www.google.com/search?q="+encodeURIComponent(v);try{let u=new URL(v);if(u.protocol!=="https:")throw 0;if(window.location.protocol==="https:"&&/aryaone4565\\.github\\.io$/.test(location.hostname)){location.href="omnix://browser?url="+encodeURIComponent(u.href)}else window.open(u.href,"_blank","noopener")}catch(e){alert("Please enter a valid HTTPS website address.")}}
-document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();go(document.getElementById("q").value)});document.querySelectorAll("[data-url]").forEach(b=>b.onclick=()=>go(b.dataset.url));
+const home=document.getElementById("home"),browser=document.getElementById("browser"),web=document.getElementById("web"),address=document.getElementById("address"),orb=document.getElementById("orb"),panel=document.getElementById("panel");
+let currentUrl="";
+function normalize(v){v=(v||"").trim();if(!v)return"";if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v=v.includes(".")&&!v.includes(" ")?"https://"+v:"https://www.google.com/search?q="+encodeURIComponent(v);try{const u=new URL(v);if(u.protocol!=="https:"&&u.protocol!=="http:")return"";return u.href}catch(e){return""}}
+function openSite(v){const u=normalize(v);if(!u){alert("Enter a valid website address.");return}currentUrl=u;home.style.display="none";browser.style.display="flex";orb.style.display="block";address.value=u;web.src=u;panel.style.display="none"}
+function goHome(){web.src="about:blank";browser.style.display="none";home.style.display="block";orb.style.display="none";panel.style.display="none";currentUrl=""}
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();openSite(document.getElementById("q").value)});
+document.querySelectorAll("[data-url]").forEach(b=>b.onclick=()=>openSite(b.dataset.url));
+document.getElementById("homeBtn").onclick=goHome;
+document.getElementById("back").onclick=()=>{try{web.contentWindow.history.back()}catch(e){}};
+document.getElementById("openNew").onclick=()=>{if(currentUrl)window.open(currentUrl,"_blank","noopener")};
+address.addEventListener("keydown",e=>{if(e.key==="Enter")openSite(address.value)});
+orb.addEventListener("click",()=>{panel.style.display=panel.style.display==="block"?"none":"block";document.getElementById("pageUrl").textContent=currentUrl||"No page open"});
+document.getElementById("closePanel").onclick=()=>panel.style.display="none";
+document.getElementById("copyUrl").onclick=async()=>{try{await navigator.clipboard.writeText(currentUrl);document.getElementById("copyUrl").textContent="Copied ✓"}catch(e){document.getElementById("pageUrl").textContent=currentUrl}};
+document.getElementById("chat").onclick=()=>window.open("./index.html","_blank","noopener");
+let drag=null,moved=false;
+orb.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,left:orb.offsetLeft,top:orb.offsetTop};moved=false;orb.setPointerCapture(e.pointerId)});
+orb.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;orb.style.left=Math.max(0,Math.min(innerWidth-orb.offsetWidth,drag.left+dx))+"px";orb.style.top=Math.max(0,Math.min(innerHeight-orb.offsetHeight,drag.top+dy))+"px";orb.style.right="auto";orb.style.bottom="auto"});
+orb.addEventListener("pointerup",()=>{drag=null});
 </script></body></html>
