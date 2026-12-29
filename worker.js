@@ -351,14 +351,14 @@ function isNewsQueryText(query) {
 
 function isIndiaPriceQuery(query) {
   const text = String(query || "");
-  return /\\b(?:price|cost|how much|retail|selling for|buy|availability)\\b/i.test(text) &&
-    /\\b(?:india|indian|inr|rupees?|rs\\.?|₹)\\b/i.test(text);
+  return /\b(?:price|cost|how much|retail|selling for|buy|availability)\b/i.test(text) &&
+    /\b(?:india|indian|inr|rupees?|rs\.?|₹)\b/i.test(text);
 }
 
 function isIndiaRetailResult(item) {
   let host = "";
-  try { host = new URL(item.url || "").hostname.toLowerCase().replace(/^www\\./, ""); } catch {}
-  return /(?:^|\\.)amazon\\.in$|(?:^|\\.)flipkart\\.com$|(?:^|\\.)mdcomputers\\.in$|(?:^|\\.)vedantcomputers\\.com$|(?:^|\\.)primeabgb\\.com$|(?:^|\\.)pcstudio\\.in$|(?:^|\\.)theitdepot\\.com$|(?:^|\\.)computechstore\\.in$|(?:^|\\.)elitehubs\\.com$/.test(host) || host.endsWith(".in");
+  try { host = new URL(item.url || "").hostname.toLowerCase().replace(/^www\./, ""); } catch {}
+  return /(?:^|\.)amazon\.in$|(?:^|\.)flipkart\.com$|(?:^|\.)mdcomputers\.in$|(?:^|\.)vedantcomputers\.com$|(?:^|\.)primeabgb\.com$|(?:^|\.)pcstudio\.in$|(?:^|\.)theitdepot\.com$|(?:^|\.)computechstore\.in$|(?:^|\.)elitehubs\.com$/.test(host) || host.endsWith(".in");
 }
 function parsedDate(value) {
   if (!value) return "";
@@ -397,7 +397,7 @@ function searchRelevance(item, query, newsRequest, isroRequest, indiaPriceReques
 
   const matched = terms.filter(term => {
     if (term === "isro") return /\bisro\b|indian space research organisation/i.test(text);
-    return new RegExp("\\b" + term + "\\b", "i").test(text);
+    return new RegExp("\b" + term + "\b", "i").test(text);
   });
   if (!officialIsro && terms.length) {
     const minimum = terms.length >= 4 ? 2 : 1;
@@ -409,7 +409,7 @@ function searchRelevance(item, query, newsRequest, isroRequest, indiaPriceReques
   if (terms.length === 1 && normalizedTitle === normalizedQuery) score += 8;
   score += terms.filter(term => {
     if (term === "isro") return /\bisro\b|indian space research organisation/i.test(title);
-    return new RegExp("\\b" + term + "\\b", "i").test(title);
+    return new RegExp("\b" + term + "\b", "i").test(title);
   }).length * 2;
 
   const publishedAt = parsedDate(item.publishedAt);
@@ -664,7 +664,7 @@ async function searchWeb(env, query) {
   const providers = [];
   if (isroRequest) providers.push(["Official ISRO", () => searchIsroOfficial()]);
   if (indiaPriceRequest) {
-    const productQuery = cleanedQuery.replace(/\\b(?:current|latest|today|india|indian|price|cost|inr|rupees?)\\b/gi, " ").replace(/\\s+/g, " ").trim();
+    const productQuery = cleanedQuery.replace(/\b(?:current|latest|today|india|indian|price|cost|inr|rupees?)\b/gi, " ").replace(/\s+/g, " ").trim();
     const priceQueries = [
       productQuery + " graphics card price India INR",
       productQuery + " 8GB GDDR7 GPU price India buy",
