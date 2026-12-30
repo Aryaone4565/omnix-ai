@@ -103,7 +103,8 @@ class MainActivity : ComponentActivity() {
                       }
                       syncToken();
                       setTimeout(syncToken,1200);
-                      setTimeout(syncToken,3500);\n                      setInterval(syncToken,30000);
+                      setTimeout(syncToken,3500);
+                      setInterval(syncToken,30000);
                     })();
                 """.trimIndent()
                 view.evaluateJavascript(script, null)
