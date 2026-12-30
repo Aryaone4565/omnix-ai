@@ -11,7 +11,7 @@ object LiveRepository {
     private const val ENDPOINT = "https://omnix-brain.aryaone4565.workers.dev/live/analyze"
 
     fun analyse(context: Context, image: File, question: String): String {
-        val token = context.getSharedPreferences("omnix_live_auth", Context.MODE_PRIVATE).getString("firebase_id_token", null)
+        val token = LiveTokenStore.read(context)
             ?: return "OMNIX could not analyse the screen: sign in to OMNIX in the main app first, then reopen Live."
         return try {
             val bytes = image.readBytes()
