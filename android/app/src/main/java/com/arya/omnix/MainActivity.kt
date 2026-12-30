@@ -27,8 +27,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun saveFirebaseToken(token: String) {
             if (token.length in 100..5000) {
-                getSharedPreferences("omnix_live_auth", MODE_PRIVATE)
-                    .edit().putString("firebase_id_token", token).apply()
+                runCatching { LiveTokenStore.save(this@MainActivity, token) }
             }
         }
 
