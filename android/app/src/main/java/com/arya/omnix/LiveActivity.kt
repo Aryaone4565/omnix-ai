@@ -39,7 +39,7 @@ class LiveActivity : ComponentActivity() {
                 putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
             }
             ContextCompat.startForegroundService(this, intent)
-            status.text = "● Screen sharing is active"
+            status.text = "● Sharing started. Enable the orb, resume capture, then switch to the app you want OMNIX to inspect."
         } else {
             status.text = "Screen sharing was not started."
         }
@@ -93,6 +93,14 @@ class LiveActivity : ComponentActivity() {
             }
         }
         root.addView(share, match())
+        root.addView(Button(this).apply {
+            text = "Resume screen capture"
+            isAllCaps = false
+            setOnClickListener {
+                startService(Intent(this@LiveActivity, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_RESUME))
+                status.text = "Capturing screen. Switch to another app; tap the OMNIX orb to freeze its screen for analysis."
+            }
+        }, match())
 
         question = EditText(this).apply {
             hint = "Ask OMNIX about your screen…"
@@ -132,6 +140,11 @@ class LiveActivity : ComponentActivity() {
         val scroll = ScrollView(this)
         scroll.addView(answer)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(14) })
+        root.addView(Button(this).apply {
+            text = "Use OMNIX answer as draft"
+            isAllCaps = false
+            setOnClickListener { draft.setText(answer.text.toString()) }
+        }, match())
 
         val draftTitle = TextView(this).apply {
             text = "Text to enter into the currently focused field"
