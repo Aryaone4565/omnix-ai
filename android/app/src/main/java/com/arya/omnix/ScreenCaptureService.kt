@@ -33,7 +33,9 @@ class ScreenCaptureService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_FREEZE) { frozen.set(true); return START_NOT_STICKY }\n        if (intent?.action == ACTION_RESUME) { frozen.set(false); return START_NOT_STICKY }\n        if (intent?.action == ACTION_STOP) {
+        if (intent?.action == ACTION_FREEZE) { frozen.set(true); return START_NOT_STICKY }
+        if (intent?.action == ACTION_RESUME) { frozen.set(false); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) {
             stopCapture()
             stopSelf()
             return START_NOT_STICKY
@@ -73,7 +75,8 @@ class ScreenCaptureService : Service() {
             reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
             frameFile = File(cacheDir, FRAME_FILE)
             reader?.setOnImageAvailableListener({ source ->
-                if (frozen.get()) { runCatching { source.acquireLatestImage()?.close() }; return@setOnImageAvailableListener }\n                if (!writing.compareAndSet(false, true)) {
+                if (frozen.get()) { runCatching { source.acquireLatestImage()?.close() }; return@setOnImageAvailableListener }
+                if (!writing.compareAndSet(false, true)) {
                     runCatching { source.acquireLatestImage()?.close() }
                     return@setOnImageAvailableListener
                 }
@@ -151,7 +154,9 @@ class ScreenCaptureService : Service() {
 
     companion object {
         const val ACTION_START = "com.arya.omnix.live.START_CAPTURE"
-        const val ACTION_STOP = "com.arya.omnix.live.STOP_CAPTURE"\n        const val ACTION_FREEZE = "com.arya.omnix.live.FREEZE_CAPTURE"\n        const val ACTION_RESUME = "com.arya.omnix.live.RESUME_CAPTURE"
+        const val ACTION_STOP = "com.arya.omnix.live.STOP_CAPTURE"
+        const val ACTION_FREEZE = "com.arya.omnix.live.FREEZE_CAPTURE"
+        const val ACTION_RESUME = "com.arya.omnix.live.RESUME_CAPTURE"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
         const val FRAME_FILE = "omnix_live_frame.jpg"
