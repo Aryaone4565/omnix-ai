@@ -11,27 +11,17 @@ h1{font-size:30px;letter-spacing:-.04em;margin:45px 0 8px}p{color:var(--muted);l
 .search{display:flex;gap:8px;margin:24px 0}.search input{flex:1;min-width:0;background:#fff;color:#111827;border:1px solid #d9dee8;border-radius:13px;padding:14px;outline:none}.search button{background:var(--violet);color:#fff;border:0;border-radius:13px;padding:13px 16px;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.site{background:#fff;color:#111827;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:left;min-height:76px;font-weight:700}.site small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
 .note{margin-top:24px;padding:14px;background:#f8f9fb;border:1px solid #e8ebf1;border-radius:14px;color:#596579;font-size:12px;line-height:1.6}
-#browser{display:none;height:100%;width:100%;flex-direction:column;background:#fff}#bar{height:54px;display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #e7e9ee;flex-shrink:0}#back,#homeBtn{border:0;background:#f2f3f7;border-radius:10px;padding:9px 12px;color:#202938}#address{flex:1;min-width:0;border:1px solid #d9dee8;border-radius:10px;padding:10px;color:#111827;background:#fff}#openNew{border:0;border-radius:10px;background:#f2f3f7;padding:9px;color:#202938}#web{border:0;width:100%;height:calc(100% - 54px);background:white;flex:1}
-#orb{position:fixed;z-index:9999;right:20px;bottom:24px;width:60px;height:60px;border:0;border-radius:50%;background:radial-gradient(circle at 28% 25%,#fff 0%,#a5f3fc 8%,#60a5fa 28%,#8b5cf6 62%,#312e81 100%);box-shadow:0 5px 25px #6258d677,0 0 0 7px #8b5cf61a;cursor:grab;touch-action:none;display:none}
-#orb:after{content:"";position:absolute;inset:-5px;border:1px solid #8b5cf655;border-radius:50%;animation:pulse 2s infinite}
-@keyframes pulse{50%{transform:scale(1.12);opacity:.35}}
 </style></head>
 <body>
-<section id="home"><header class="top"><div class="logo">✳ OMNIX</div><span class="tag">HUB · BROWSER</span></header><h1>Your web, one place.</h1><p>Search the web or open a website inside OMNIX.</p>
+<section id="home"><header class="top"><div class="logo">✳ OMNIX</div><span class="tag">HUB · BROWSER</span></header><h1>Your web, one place.</h1><p>Search the web or open websites directly in your browser.</p>
 <form class="search" id="f"><input id="q" placeholder="Search or enter website address" autocomplete="url"><button>Go ↗</button></form>
 <div class="grid"><button class="site" data-url="https://www.instagram.com/">◎ Instagram<small>Feed, stories and messages</small></button><button class="site" data-url="https://web.whatsapp.com/">◉ WhatsApp Web<small>Your chats on the web</small></button><button class="site" data-url="https://www.youtube.com/">▶ YouTube<small>Videos and subscriptions</small></button><button class="site" data-url="https://www.google.com/">G Google<small>Search the web</small></button></div>
-<div class="note"><b>Note:</b> Some websites block being displayed inside another page. If one does, use the ↗ button to open it in a new tab. OMNIX cannot automatically read personal Instagram DMs.</div></section>
-<section id="browser"><div id="bar"><button id="back" title="Back">←</button><button id="homeBtn" title="Home">⌂</button><input id="address" aria-label="Website address"><button id="openNew" title="Open in new tab">↗</button></div><iframe id="web" title="Website" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>
+<div class="note"><b>Direct browsing:</b> Websites open in a separate browser tab or app, not inside an embedded OMNIX frame. OMNIX does not access private messages or account content.</div></section>
+
 <script>
-const home=document.getElementById("home"),browser=document.getElementById("browser"),web=document.getElementById("web"),address=document.getElementById("address");
-let currentUrl="";
+
 function normalize(v){v=(v||"").trim();if(!v)return"";if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v=v.includes(".")&&!v.includes(" ")?"https://"+v:"https://www.google.com/search?q="+encodeURIComponent(v);try{const u=new URL(v);if(u.protocol!=="https:"&&u.protocol!=="http:")return"";return u.href}catch(e){return""}}
-function openSite(v){const u=normalize(v);if(!u){alert("Enter a valid website address.");return}currentUrl=u;home.style.display="none";browser.style.display="flex";address.value=u;web.src=u}
-function goHome(){web.src="about:blank";browser.style.display="none";home.style.display="block";currentUrl=""}
+function openSite(v){const u=normalize(v);if(!u){alert("Enter a valid website address.");return}window.open(u,"_blank","noopener,noreferrer")}
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();openSite(document.getElementById("q").value)});
 document.querySelectorAll("[data-url]").forEach(b=>b.onclick=()=>openSite(b.dataset.url));
-document.getElementById("homeBtn").onclick=goHome;
-document.getElementById("back").onclick=()=>{try{web.contentWindow.history.back()}catch(e){}};
-document.getElementById("openNew").onclick=()=>{if(currentUrl)window.open(currentUrl,"_blank","noopener")};
-address.addEventListener("keydown",e=>{if(e.key==="Enter")openSite(address.value)});
 </script></body></html>
