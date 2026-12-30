@@ -37,6 +37,7 @@ class LiveOverlayService : Service() {
             elevation = dp(8).toFloat()
             contentDescription = "Open OMNIX Live"
             setOnClickListener {
+                startService(Intent(this@LiveOverlayService, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_FREEZE))
                 startActivity(Intent(this@LiveOverlayService, LiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
         }
