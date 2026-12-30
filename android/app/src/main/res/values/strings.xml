@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">OMNIX</string>
+    <string name="omnix_accessibility_description">Allows OMNIX Live to enter text into the currently focused editable field only after you review and approve the text.</string>
+</resources>
