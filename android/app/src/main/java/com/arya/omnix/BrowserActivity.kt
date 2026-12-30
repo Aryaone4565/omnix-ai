@@ -70,21 +70,10 @@ class BrowserActivity:ComponentActivity(){
    }
   }
  }
- @SuppressLint("SetJavaScriptEnabled")
  private fun openOmnixAssistant(){
-  val dialog=Dialog(this)
-  val panel=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.WHITE)}
-  val header=LinearLayout(this).apply{gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(8),dp(8),dp(8));setBackgroundColor(Color.WHITE)}
-  val title=TextView(this).apply{text="✳  OMNIX AI";textSize=17f;setTextColor(Color.rgb(25,25,25));layoutParams=LinearLayout.LayoutParams(0,dp(44),1f);gravity=Gravity.CENTER_VERTICAL}
-  val close=Button(this).apply{text="✕";isAllCaps=false;setTextColor(Color.DKGRAY);setBackgroundColor(Color.rgb(245,245,248));setOnClickListener{dialog.dismiss()}}
-  header.addView(title);header.addView(close,LinearLayout.LayoutParams(dp(44),dp(42)))
-  val assistant=WebView(this).apply{setBackgroundColor(Color.WHITE);settings.javaScriptEnabled=true;settings.domStorageEnabled=true;settings.javaScriptCanOpenWindowsAutomatically=false;settings.setSupportMultipleWindows(false);settings.allowFileAccess=false;settings.allowContentAccess=false;settings.safeBrowsingEnabled=true}
-  assistant.webViewClient=object:WebViewClient(){override fun shouldOverrideUrlLoading(v:WebView,r:WebResourceRequest):Boolean{if(r.url.scheme=="https")return false;return true}}
-  assistant.webChromeClient=WebChromeClient()
-  panel.addView(header);panel.addView(assistant,LinearLayout.LayoutParams(-1,0,1f))
-  dialog.setContentView(panel);dialog.window?.setBackgroundDrawableResource(android.R.color.white);dialog.show()
-  dialog.window?.setLayout(-1,(resources.displayMetrics.heightPixels*0.82f).toInt())
-  assistant.loadUrl("https://aryaone4565.github.io/omnix-ai/index.html")
+  // The browser orb opens the native Live workspace so screen capture,
+  // conversation and approved actions share the same Android session.
+  startActivity(Intent(this, LiveActivity::class.java))
  }
  private fun go(raw:String){var v=raw.trim();if(v.isEmpty())return;if(!v.matches(Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:.*")))v=if(v.contains(".")&&!v.contains(" "))"https://$v" else "https://www.google.com/search?q="+Uri.encode(v);val u=runCatching{Uri.parse(v)}.getOrNull()?:return;if(u.scheme!="https"){address.setText("HTTPS websites only");return};web.loadUrl(u.toString())}
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
