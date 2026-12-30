@@ -197,7 +197,60 @@ function getMessageText(body) {
   return String(lastUser?.content ?? body.message ?? "").trim().slice(0, 4000);
 }
 
-function buildContextualSearchQuery(contents, currentMessage) {
+
+function validThreadId(value) {
+  return typeof value === "string" && /^[a-zA-Z0-9_-]{8,100}$/.test(value);
+}
+
+function mergeConversationHistory(saved, incoming) {
+  const clean = list => (Array.isArray(list) ? list : [])
+    .filter(item => item && ["user", "model", "assistant"].includes(item.role))
+    .map(item => ({
+      role: item.role === "assistant" || item.role === "model" ? "model" : "user",
+      parts: [{ text: String(item.parts?.map(part => part.text || "").join("") ?? item.content ?? "").slice(0, 3000) }]
+    }))
+    .filter(item => item.parts[0].text.trim());
+  const older = clean(saved);
+  const newer = clean(incoming);
+  let overlap = 0;
+  const max = Math.min(older.length, newer.length);
+  for (let size = max; size > 0; size--) {
+    const a = older.slice(-size);
+    const b = newer.slice(0, size);
+    if (a.every((item, i) => item.role === b[i].role && item.parts[0].text === b[i].parts[0].text)) {
+      overlap = size;
+      break;
+    }
+  }
+  return [...older, ...newer.slice(overlap)].slice(-40);
+}
+
+async function loadThreadHistory(db, userId, threadId) {
+  if (!validThreadId(threadId)) return [];
+  const row = await db.prepare(
+    "SELECT messages_json FROM omnix_thread_memory WHERE user_id = ? AND thread_id = ? LIMIT 1"
+  ).bind(userId, threadId).first();
+  if (!row?.messages_json) return [];
+  try {
+    const parsed = JSON.parse(row.messages_json);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveThreadHistory(db, userId, threadId, messages) {
+  if (!validThreadId(threadId)) return;
+  const safe = (Array.isArray(messages) ? messages : []).slice(-40).map(item => ({
+    role: item.role === "model" || item.role === "assistant" ? "model" : "user",
+    content: String(item.parts?.map(part => part.text || "").join("") ?? item.content ?? "").slice(0, 3000)
+  }));
+  await db.prepare(
+    "INSERT INTO omnix_thread_memory (user_id, thread_id, messages_json, updated_at) VALUES (?, ?, ?, ?) " +
+    "ON CONFLICT(user_id, thread_id) DO UPDATE SET messages_json = excluded.messages_json, updated_at = excluded.updated_at"
+  ).bind(userId, threadId, JSON.stringify(safe), new Date().toISOString()).run();
+}
+\nfunction buildContextualSearchQuery(contents, currentMessage) {
   const current = String(currentMessage || "").trim();
   const compact = current.length < 120 ||
     /^(?:and|also|what about|how about|in india|price|cost|compare|which one|more|why|when|where|how much|current price|price in india)\b/i.test(current);
@@ -748,12 +801,12 @@ async function searchWeb(env, query) {
 
 
 function normalizeMessages(body, fallbackMessage) {
-  const source = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
+  const source = Array.isArray(body.messages) ? body.messages.slice(-32) : [];
   const mapped = source
     .filter(item => item && ["user", "assistant", "model"].includes(item.role))
     .map(item => ({
       role: item.role === "assistant" || item.role === "model" ? "model" : "user",
-      text: String(item.content ?? "").slice(0, 4000).trim()
+      text: String(item.content ?? "").slice(0, 3000).trim()
     }))
     .filter(item => item.text);
 
@@ -1385,7 +1438,12 @@ export default {
 
       systemInstruction += "\n\nCURRENT DATE: " + new Date().toISOString().slice(0, 10) + ". Use this as the real current date. For latest/current questions, rely on live search results and never describe past plans as upcoming.";
 
-      const contents = normalizeMessages(body, message);
+      const incomingContents = normalizeMessages(body, message);
+      const threadId = validThreadId(body.threadId) ? body.threadId : "";
+      const previousThreadMessages = threadId
+        ? await loadThreadHistory(env.OMNIX_DB, userId, threadId)
+        : [];
+      const contents = mergeConversationHistory(previousThreadMessages, incomingContents);
       if (!contents.length || contents[contents.length - 1].role !== "user") {
         return json({ error: "The latest chat message must be from the user. Please send it again." }, 400);
       }
