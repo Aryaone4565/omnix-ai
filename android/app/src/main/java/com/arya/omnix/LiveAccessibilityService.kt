@@ -21,7 +21,6 @@ class LiveAccessibilityService : AccessibilityService() {
 
     companion object {
         @Volatile private var instance: LiveAccessibilityService? = null
-        override fun toString(): String = "OMNIX Live accessibility service"
         fun typeIntoFocusedField(value: String): Boolean = instance?.typeIntoFocusedField(value) ?: false
     }
 
