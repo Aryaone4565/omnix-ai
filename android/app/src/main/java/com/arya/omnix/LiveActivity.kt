@@ -14,6 +14,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -26,6 +29,7 @@ class LiveActivity : ComponentActivity() {
     private lateinit var answer: TextView
     private lateinit var question: EditText
     private lateinit var draft: EditText
+    private lateinit var phoneNumber: EditText
     private val io = Executors.newSingleThreadExecutor()
     private val captureLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
@@ -158,14 +162,40 @@ class LiveActivity : ComponentActivity() {
                 val value = draft.text.toString()
                 if (value.isBlank()) {
                     status.text = "Enter and review text first."
-                } else if (LiveAccessibilityService.typeIntoFocusedField(value)) {
-                    status.text = "Text entered. Review it in the other app; OMNIX did not send it."
                 } else {
-                    status.text = "Typing is unavailable. Enable OMNIX Live accessibility and focus a text field first."
+                    status.text = "Returning to the previous app and entering your reviewed text…"
+                    finish()
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        val typed = LiveAccessibilityService.typeIntoFocusedField(value)
+                        Toast.makeText(
+                            applicationContext,
+                            if (typed) "Text entered. Review it before sending." else "Could not find an editable field. Focus a text box and try again.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }, 650)
                 }
             }
         }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) })
         root.addView(actions)
+
+        phoneNumber = EditText(this).apply {
+            hint = "Phone number (optional)"
+            textSize = 14f
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setTextColor(0xFF111111.toInt())
+        }
+        root.addView(phoneNumber, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(6) })
+        root.addView(Button(this).apply {
+            text = "Open dialler"
+            isAllCaps = false
+            setOnClickListener {
+                val number = phoneNumber.text.toString().trim()
+                if (number.isBlank()) status.text = "Enter a phone number first."
+                else runCatching {
+                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+                }.onFailure { status.text = "The phone dialler is unavailable." }
+            }
+        }, match())
 
         val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         bottom.addView(Button(this).apply {
