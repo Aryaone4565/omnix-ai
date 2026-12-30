@@ -1168,6 +1168,7 @@ export default {
         return json({ error: "The screen image is invalid or too large. Send a JPEG image." }, 400);
       }
       if (!env.GEMINI_API_KEY) return json({ error: "Gemini vision is not configured on the OMNIX Worker." }, 503);
+      if (!env.OMNIX_DB) return json({ error: "OMNIX usage database is not configured." }, 503);
       const quota = await consumeDailyQuota(env.OMNIX_DB, authenticatedUser.uid, "gemini");
       if (!quota.trackingAvailable) return json({ error: "OMNIX usage protection is temporarily unavailable." }, 503);
       if (!quota.userAllowed || !quota.geminiAllowed) return json({ error: "The OMNIX daily AI safety quota has been reached. Try again later." }, 429);
