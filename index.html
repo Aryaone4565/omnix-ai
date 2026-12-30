@@ -1820,7 +1820,7 @@ async function handleGmailReadCommand(command, pending) {
     const response = await window.omnixApiFetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, messages: contextMessages }),
+      body: JSON.stringify({ userId, threadId: activeChatId, messages: contextMessages }),
       signal: AbortSignal.timeout(60000)
     });
     const data = await response.json().catch(() => ({}));
@@ -1932,7 +1932,7 @@ async function submitMessage() {
     const response = await window.omnixApiFetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, messages: conversation.slice(-20), aiSettings }),
+      body: JSON.stringify({ userId, threadId: activeChatId, messages: conversation.slice(-20), aiSettings }),
       signal: AbortSignal.timeout(65000)
     });
     const data = await response.json().catch(() => ({}));
@@ -1982,7 +1982,7 @@ async function memoryAction(action) {
   statusLabel.textContent = "● CHECKING MEMORY";
   const pending = addMessage("Checking memory…", "assistant");
   try {
-    const response = await window.omnixApiFetch(API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId, messages:conversation.slice(-20), aiSettings}), signal:AbortSignal.timeout(65000) });
+    const response = await window.omnixApiFetch(API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId, threadId:activeChatId, messages:conversation.slice(-20), aiSettings}), signal:AbortSignal.timeout(65000) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Memory request failed.");
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("OMNIX returned an empty memory response.");
