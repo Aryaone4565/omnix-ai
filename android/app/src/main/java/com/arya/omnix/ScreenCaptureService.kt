@@ -15,6 +15,8 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
+import android.content.pm.ServiceInfo
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -29,6 +31,7 @@ class ScreenCaptureService : Service() {
     private val writing = AtomicBoolean(false)
     private val frozen = AtomicBoolean(false)
     private var frameFile: File? = null
+    private var lastFrameAt = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -43,7 +46,11 @@ class ScreenCaptureService : Service() {
         if (projection != null) return START_NOT_STICKY
 
         createNotificationChannel()
-        startForeground(NOTIFICATION_ID, notification())
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(NOTIFICATION_ID, notification())
+        }
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val data = if (Build.VERSION.SDK_INT >= 33) {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
@@ -76,6 +83,10 @@ class ScreenCaptureService : Service() {
             frameFile = File(cacheDir, FRAME_FILE)
             reader?.setOnImageAvailableListener({ source ->
                 if (frozen.get()) { runCatching { source.acquireLatestImage()?.close() }; return@setOnImageAvailableListener }
+                if (SystemClock.elapsedRealtime() - lastFrameAt < 900L) {
+                    runCatching { source.acquireLatestImage()?.close() }
+                    return@setOnImageAvailableListener
+                }
                 if (!writing.compareAndSet(false, true)) {
                     runCatching { source.acquireLatestImage()?.close() }
                     return@setOnImageAvailableListener
@@ -91,10 +102,19 @@ class ScreenCaptureService : Service() {
                         padded.copyPixelsFromBuffer(plane.buffer)
                         val bitmap = Bitmap.createBitmap(padded, 0, 0, it.width, it.height)
                         padded.recycle()
-                        FileOutputStream(frameFile!!).use { out ->
+                        val destination = frameFile!!
+                        val temporary = File(cacheDir, FRAME_FILE + ".tmp")
+                        FileOutputStream(temporary).use { out ->
                             bitmap.compress(Bitmap.CompressFormat.JPEG, 62, out)
+                            out.fd.sync()
                         }
                         bitmap.recycle()
+                        if (destination.exists()) destination.delete()
+                        if (!temporary.renameTo(destination)) {
+                            temporary.copyTo(destination, overwrite = true)
+                            temporary.delete()
+                        }
+                        lastFrameAt = SystemClock.elapsedRealtime()
                     }
                 } catch (_: Exception) {
                     // A later frame can recover from a transient capture error.
