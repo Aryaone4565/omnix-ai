@@ -102,6 +102,15 @@ class LiveActivity : ComponentActivity() {
             }
         }, match())
 
+        root.addView(Button(this).apply {
+            text = "Pause screen capture"
+            isAllCaps = false
+            setOnClickListener {
+                startService(Intent(this@LiveActivity, ScreenCaptureService::class.java).setAction(ScreenCaptureService.ACTION_FREEZE))
+                status.text = "Screen capture paused. Resume it when you want OMNIX to see updated content."
+            }
+        }, match())
+
         question = EditText(this).apply {
             hint = "Ask OMNIX about your screen…"
             textSize = 15f
