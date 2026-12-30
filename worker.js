@@ -212,6 +212,17 @@ function mergeConversationHistory(saved, incoming) {
     .filter(item => item.parts[0].text.trim());
   const older = clean(saved);
   const newer = clean(incoming);
+  // The browser sends a rolling window (usually its latest 20 messages).
+  // Locate the last persisted message inside that window, then append only newer turns.
+  if (older.length) {
+    const lastSaved = older[older.length - 1];
+    for (let index = newer.length - 1; index >= 0; index--) {
+      const candidate = newer[index];
+      if (candidate.role === lastSaved.role && candidate.parts[0].text === lastSaved.parts[0].text) {
+        return [...older, ...newer.slice(index + 1)].slice(-40);
+      }
+    }
+  }
   let overlap = 0;
   const max = Math.min(older.length, newer.length);
   for (let size = max; size > 0; size--) {
