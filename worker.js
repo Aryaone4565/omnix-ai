@@ -1365,6 +1365,9 @@ export default {
       await env.OMNIX_DB.prepare(
         "CREATE INDEX IF NOT EXISTS memories_user_id_idx ON memories (user_id, id DESC)"
       ).run();
+      await env.OMNIX_DB.prepare(
+        "CREATE TABLE IF NOT EXISTS omnix_thread_memory (user_id TEXT NOT NULL, thread_id TEXT NOT NULL, messages_json TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, thread_id))"
+      ).run();
 
       const message = getMessageText(body);
       if (!message) return json({ error: "Type a message first." }, 400);
@@ -1517,6 +1520,13 @@ export default {
           webSearchUnavailable: shouldSearchWeb(message) && !search.ok,
           latencyMs: Date.now() - requestStartedAt
         }, result.status);
+      }
+
+      if (threadId) {
+        await saveThreadHistory(env.OMNIX_DB, userId, threadId, [
+          ...contents,
+          { role: "model", parts: [{ text: result.answer }] }
+        ]);
       }
 
       return json({
