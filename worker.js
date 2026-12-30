@@ -1118,7 +1118,7 @@ export default {
     }
 
     // CORS is a browser restriction, not authentication; clients can spoof Origin.
-    if (origin !== ALLOWED_ORIGIN && url.pathname !== "/internal/messages/triage") {
+    if (origin !== ALLOWED_ORIGIN && url.pathname !== "/internal/messages/triage" && url.pathname !== "/live/analyze") {
       return json({ error: "Origin not allowed." }, 403);
     }
 
