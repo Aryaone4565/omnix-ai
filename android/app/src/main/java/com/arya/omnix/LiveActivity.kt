@@ -209,7 +209,7 @@ class LiveActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             status.text = "Allow display over other apps, then tap Show floating orb again."
         } else {
-            ContextCompat.startForegroundService(this, Intent(this, LiveOverlayService::class.java))
+            startService(Intent(this, LiveOverlayService::class.java))
             status.text = "Floating OMNIX orb enabled. Tap it to return to Live."
         }
     }
