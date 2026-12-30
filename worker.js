@@ -1449,7 +1449,7 @@ export default {
         const list = rows.results || [];
         return json({
           reply: list.length
-            ? "Here's what I remember:\n" + list.map(row => "- " + (row.memory === "I am your creator" ? "You told me that you're my creator." : normalizeMemoryFact(row.memory))).join("\n")
+            ? "Here's what I remember:\n" + list.map(row => "- #" + row.id + " [" + row.category + "] " + normalizeMemoryFact(row.memory)).join("\n")
             : "I don't have any saved personal memories yet. Say “Remember that …” to save one.",
           memories: list
         });
