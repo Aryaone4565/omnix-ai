@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>OMNIX — Agent Workspace</title>
+<style>
+:root{color-scheme:light;--ink:#171717;--muted:#737373;--line:#e8e8e5;--soft:#f7f7f5;--accent:#171717;--green:#16834a;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100dvh;display:grid;grid-template-columns:240px minmax(0,1fr)}
+aside{background:#fbfbfa;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:24px}
+.brand{font-size:18px;font-weight:850;letter-spacing:.19em;padding:0 9px}.brand small{display:block;font-size:10px;letter-spacing:.12em;color:#8a8a86;font-weight:650;margin-top:2px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#555;text-decoration:none;margin:3px 0}.nav a.active{background:#ededeb;color:#171717;font-weight:700}.nav a:hover{background:#f0f0ed}
+.aside-note{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+main{min-width:0;max-width:1120px;width:100%;margin:0 auto;padding:30px clamp(18px,4vw,48px) 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#888;font-weight:750}.top a{color:#555;text-decoration:none;font-size:13px}
+h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.045em;margin:5px 0 6px}.sub{color:var(--muted);margin:0}
+.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:#fff;box-shadow:0 8px 26px #00000005}
+.composer{margin-top:25px}.label{font-size:12px;font-weight:750;margin-bottom:9px;display:block}
+textarea{width:100%;min-height:112px;resize:vertical;border:1px solid #deded9;border-radius:12px;padding:14px;color:var(--ink);outline:none;background:#fff}
+textarea:focus{border-color:#888;box-shadow:0 0 0 3px #1717170b}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.hint{font-size:11px;color:#888}
+.primary{border:0;border-radius:10px;background:#171717;color:#fff;padding:10px 16px;font-weight:700}.primary:disabled{opacity:.5;cursor:wait}.secondary{border:1px solid var(--line);background:#fff;color:#333;border-radius:9px;padding:8px 12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.02em}.status{font-size:11px;color:var(--muted)}
+.task{border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}.task-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.task h3{font-size:15px;margin:0 0 4px}.task p{color:var(--muted);font-size:12px;margin:0}.pill{font-size:10px;border-radius:99px;padding:4px 8px;background:#f2f2ef;color:#555;white-space:nowrap}.summary{margin:13px 0;color:#444;font-size:13px}.steps{display:grid;gap:8px}.step{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px;padding:10px;background:#fafaf9;border-radius:10px}.step-no{width:23px;height:23px;border-radius:50%;background:#ededeb;display:grid;place-items:center;font-size:11px;font-weight:750}.step strong{display:block;font-size:12px}.step small{display:block;color:#777;font-size:11px;margin-top:2px}.step-meta{font-size:10px;color:#888;margin-top:4px}.empty{padding:24px;text-align:center;border:1px dashed #deded9;border-radius:14px;color:#888;font-size:13px}.notice{padding:11px 13px;border-radius:10px;background:#f7f7f5;color:#555;font-size:12px;margin-top:14px}.notice.error{background:#fff5f4;color:#a12a20}.notice.success{background:#f0faf4;color:#17633a}
+@media(max-width:700px){.shell{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line);padding:12px 15px;flex-direction:row;align-items:center;justify-content:space-between}.brand{font-size:15px}.brand small{display:none}.nav{display:flex;gap:4px}.nav a{padding:8px 9px;font-size:12px}.nav a:not(.active){display:none}.aside-note{display:none}main{padding-top:23px}.panel{padding:15px}.actions{align-items:flex-end}.hint{max-width:55%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">OMNIX<small>AGENT WORKSPACE</small></div>
+  <nav class="nav"><a class="active" href="agent.html">◈ <span>Agent Workspace</span></a><a href="index.html">⌂ <span>AI Chat</span></a></nav>
+  <div class="aside-note">Cloud task planning<br><strong>Phase 1 · Foundation</strong><br><br>Tasks are saved to your OMNIX cloud database.</div>
+</aside>
+<main>
+  <div class="top"><div class="eyebrow">OMNIX 2.0 / WORKSPACE</div><a href="index.html">← Back to OMNIX</a></div>
+  <div class="eyebrow">YOUR CLOUD AGENT</div>
+  <h1>What should we work on?</h1>
+  <p class="sub">Describe a goal. OMNIX will turn it into a structured plan and save it to your task history.</p>
+  <section class="panel composer">
+    <label class="label" for="taskPrompt">Describe your task</label>
+    <textarea id="taskPrompt" maxlength="2000" placeholder="Example: Research free astronomy learning resources and prepare a comparison report."></textarea>
+    <div class="actions"><span class="hint">Up to 2,000 characters · Planning only in this milestone</span><button id="createTask" class="primary">Create plan →</button></div>
+    <div id="feedback" aria-live="polite"></div>
+  </section>
+  <div class="section-head"><h2>Task history</h2><button id="refresh" class="secondary">Refresh</button></div>
+  <div id="tasks"><div class="empty">Loading your cloud tasks…</div></div>
+</main>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyAMqeYuoMQT99usNPVSQx_tjNBGokhDj_c",authDomain:"omnix-ai-4565.firebaseapp.com",projectId:"omnix-ai-4565",storageBucket:"omnix-ai-4565.firebasestorage.app",messagingSenderId:"60865483812",appId:"1:60865483812:web:ca30227b5fa4ea8a1574b1",measurementId:"G-SL1MJWDD89"};
+const auth=getAuth(initializeApp(firebaseConfig));
+const API="https://omnix-brain.aryaone4565.workers.dev";
+const promptEl=document.getElementById("taskPrompt"),createBtn=document.getElementById("createTask"),tasksEl=document.getElementById("tasks"),feedback=document.getElementById("feedback");
+let currentUser=null;
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showFeedback(message,type=""){feedback.className="notice "+type;feedback.textContent=message;}
+async function api(path,options={}){if(!currentUser)throw new Error("Sign in to OMNIX first.");const token=await currentUser.getIdToken();const response=await fetch(API+path,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+").");return data;}
+function renderTasks(tasks){if(!tasks.length){tasksEl.innerHTML='<div class="empty">No tasks yet. Create your first plan above.</div>';return;}tasksEl.innerHTML=tasks.map(task=>{const plan=task.plan||{};const steps=Array.isArray(plan.steps)?plan.steps:[];return '<article class="task"><div class="task-head"><div><h3>'+escapeHtml(task.title)+'</h3><p>'+escapeHtml(task.prompt)+'</p></div><span class="pill">'+escapeHtml(task.status||"planned")+'</span></div><div class="summary">'+escapeHtml(plan.summary||"Plan saved.")+'</div><div class="steps">'+steps.map((step,i)=>'<div class="step"><span class="step-no">'+(i+1)+'</span><div><strong>'+escapeHtml(step.title)+'</strong><small>'+escapeHtml(step.description)+'</small><div class="step-meta">Tool: '+escapeHtml(step.tool||"manual")+(step.approvalRequired?" · Approval required":"")+'</div></div></div>').join("")+'</div></article>';}).join("");}
+async function loadTasks(){if(!currentUser){tasksEl.innerHTML='<div class="empty">Sign in to OMNIX to view your cloud task history. <a href="index.html">Open OMNIX AI Chat</a>.</div>';return;}tasksEl.innerHTML='<div class="empty">Loading cloud tasks…</div>';try{const data=await api("/agent/tasks");renderTasks(data.tasks||[]);}catch(error){tasksEl.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';}}
+createBtn.addEventListener("click",async()=>{const prompt=promptEl.value.trim();if(!prompt){showFeedback("Describe what you want OMNIX to plan.","error");return;}createBtn.disabled=true;createBtn.textContent="Planning…";showFeedback("OMNIX is preparing your task plan. Nothing is being executed yet.");try{const data=await api("/agent/tasks",{method:"POST",body:JSON.stringify({prompt})});promptEl.value="";showFeedback("Task plan created and saved to your cloud history.","success");await loadTasks();}catch(error){showFeedback(error.message,"error");}finally{createBtn.disabled=false;createBtn.textContent="Create plan →";}});
+document.getElementById("refresh").addEventListener("click",loadTasks);
+onAuthStateChanged(auth,user=>{currentUser=user;loadTasks();if(!user)showFeedback("Sign in through OMNIX AI Chat, then return here.","");});
+</script>
+</body>
+</html>
