@@ -1335,6 +1335,52 @@ textarea::placeholder{color:#777!important}
 .settings-shell{min-height:100%;display:grid;grid-template-columns:235px 1fr;background:#fff}.settings-rail{background:#fafafa;border-right:1px solid #eee;padding:25px 15px;display:flex;flex-direction:column;gap:7px}.settings-rail h2{font-size:19px;margin:0 8px}.settings-rail p{font-size:12px;color:#777;margin:0 8px 20px}.settings-tab,.settings-back{border:0;background:none;text-align:left;padding:12px;border-radius:9px;color:#333;cursor:pointer;font-size:13px}.settings-tab.active,.settings-tab:hover{background:#eeeaff;color:#5138c8;font-weight:700}.settings-back{margin-top:auto;border-top:1px solid #eee;border-radius:0;padding-top:18px}.settings-main{min-width:0;min-height:100vh;display:flex;flex-direction:column}.settings-head{height:70px;flex:0 0 70px;border-bottom:1px solid #eee;padding:0 32px;display:flex;align-items:center;justify-content:space-between}.settings-head h2{font-size:20px}.settings-head button{background:white;border:1px solid #ddd;border-radius:8px;padding:9px}.settings-content{width:min(740px,100%);padding:30px 34px;flex:1}.settings-page{display:none}.settings-page.active{display:block}.settings-page h3{font-size:22px;margin:0 0 6px}.settings-page>p{font-size:13px;color:#666;line-height:1.5;margin-bottom:23px}.settings-page label{display:block;font-size:12px;font-weight:700;margin:17px 0}.settings-page input:not([type=checkbox]),.settings-page select,.settings-page textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ddd;border-radius:10px;background:white;color:#111;font:inherit;font-size:13px}.settings-page .settings-check{display:flex;align-items:center;gap:9px}.settings-check input{accent-color:#6546dc;width:17px;height:17px}.settings-secondary,.settings-danger{padding:11px 14px;border:1px solid #ddd;border-radius:9px;background:#fff;margin:10px 8px 0 0;cursor:pointer}.settings-danger{color:#b42318;border-color:#f0d4d1}.settings-note{font-size:11px;color:#777}.settings-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #eee;padding:13px 32px;display:flex;justify-content:space-between;align-items:center}.settings-footer span{font-size:11px;color:#777}.settings-footer button{background:#171717;color:#fff;border:0;border-radius:9px;padding:11px 18px;font-weight:700}
 @media(max-width:650px){.settings-shell{grid-template-columns:1fr}.settings-rail{padding:12px;display:flex;flex-direction:row;flex-wrap:wrap;border:0;border-bottom:1px solid #eee}.settings-rail h2{width:100%}.settings-rail p{display:none}.settings-tab{font-size:11px;padding:8px}.settings-back{margin:0 0 0 auto;border:0;padding:8px}.settings-head{height:58px;flex-basis:58px;padding:0 18px}.settings-content{padding:23px 18px}.settings-footer{padding:12px 18px}}
 </style>
+
+<style id="omnix-phase0-theme-fix">
+/* Phase 0: theme overrides load after legacy white-motion styles. */
+
+html[data-om-theme="dark"] { color-scheme:dark!important; }
+html[data-om-theme="dark"] body, html[data-om-theme="dark"] .os-shell, html[data-om-theme="dark"] .os-main, html[data-om-theme="dark"] .os-top, html[data-om-theme="dark"] #chat, html[data-om-theme="dark"] #messages, html[data-om-theme="dark"] main, html[data-om-theme="dark"] footer, html[data-om-theme="dark"] .composer, html[data-om-theme="dark"] .os-workspace, html[data-om-theme="dark"] .os-profile, html[data-om-theme="dark"] .os-stat, html[data-om-theme="dark"] .os-panel, html[data-om-theme="dark"] .dashboard-card, html[data-om-theme="dark"] .overview-metric, html[data-om-theme="dark"] #aiSettingsPanel, html[data-om-theme="dark"] .settings-shell, html[data-om-theme="dark"] .settings-main, html[data-om-theme="dark"] .settings-content { background:#111315!important; color:#edf0f3!important; }
+html[data-om-theme="dark"] .os-sidebar, html[data-om-theme="dark"] .settings-rail { background:#151719!important; border-color:#30343a!important; }
+html[data-om-theme="dark"] .os-top, html[data-om-theme="dark"] .settings-head, html[data-om-theme="dark"] .settings-footer { background:#191c20!important; border-color:#30343a!important; }
+html[data-om-theme="dark"] .os-workspace, html[data-om-theme="dark"] .os-stat, html[data-om-theme="dark"] .os-panel, html[data-om-theme="dark"] .dashboard-card, html[data-om-theme="dark"] .overview-metric, html[data-om-theme="dark"] .composer, html[data-om-theme="dark"] .auth-card, html[data-om-theme="dark"] .ai-settings-card { background:#1d2024!important; border-color:#363b42!important; color:#edf0f3!important; }
+html[data-om-theme="dark"] .os-shell *, html[data-om-theme="dark"] #aiSettingsPanel * { color:#e9edf2; }
+html[data-om-theme="dark"] .os-nav button, html[data-om-theme="dark"] .settings-tab, html[data-om-theme="dark"] .settings-back { color:#c4cbd3!important; }
+html[data-om-theme="dark"] .os-nav button.active, html[data-om-theme="dark"] .os-nav button:hover, html[data-om-theme="dark"] .settings-tab.active, html[data-om-theme="dark"] .settings-tab:hover { background:#302b48!important; color:#c9baff!important; }
+html[data-om-theme="dark"] .message, html[data-om-theme="dark"] .assistant, html[data-om-theme="dark"] #messages .message.assistant { background:#202429!important; color:#edf0f3!important; border-color:#373e47!important; }
+html[data-om-theme="dark"] .user, html[data-om-theme="dark"] #messages .message.user { background:#293342!important; color:#f4f6f8!important; border-color:#414e60!important; }
+html[data-om-theme="dark"] input, html[data-om-theme="dark"] select, html[data-om-theme="dark"] textarea, html[data-om-theme="dark"] .settings-page input:not([type=checkbox]), html[data-om-theme="dark"] .settings-page select, html[data-om-theme="dark"] .settings-page textarea { background:#171a1e!important; color:#f1f3f5!important; border-color:#414750!important; }
+html[data-om-theme="dark"] input::placeholder, html[data-om-theme="dark"] textarea::placeholder { color:#929aa5!important; }
+html[data-om-theme="dark"] .settings-page>p, html[data-om-theme="dark"] .settings-note, html[data-om-theme="dark"] .settings-rail p, html[data-om-theme="dark"] .settings-footer span, html[data-om-theme="dark"] .os-nav-label, html[data-om-theme="dark"] .os-workspace small, html[data-om-theme="dark"] .os-profile small { color:#9da6b1!important; }
+html[data-om-theme="dark"] .settings-secondary, html[data-om-theme="dark"] .settings-danger, html[data-om-theme="dark"] .settings-head button, html[data-om-theme="dark"] .os-actions button, html[data-om-theme="dark"] .os-item button { background:#272c32!important; color:#edf0f3!important; border-color:#414750!important; }
+html[data-om-theme="dark"] .settings-footer button, html[data-om-theme="dark"] #send, html[data-om-theme="dark"] .os-actions .primary { background:#eeeaff!important; color:#17151f!important; border-color:#eeeaff!important; }
+html[data-om-theme="dark"] #status, html[data-om-theme="dark"] .overview-live { background:#1d3029!important; color:#8ce0b8!important; border-color:#294a3b!important; }
+html[data-om-theme="dark"] .os-avatar { background:#303640!important; color:#f5f6f7!important; }
+html[data-om-theme="dark"] .message code, html[data-om-theme="dark"] .md-code { background:#303640!important; color:#f4f5f6!important; border-color:#454d58!important; }
+
+@media (prefers-color-scheme:dark) {
+
+html[data-om-theme="system"] { color-scheme:dark!important; }
+html[data-om-theme="system"] body, html[data-om-theme="system"] .os-shell, html[data-om-theme="system"] .os-main, html[data-om-theme="system"] .os-top, html[data-om-theme="system"] #chat, html[data-om-theme="system"] #messages, html[data-om-theme="system"] main, html[data-om-theme="system"] footer, html[data-om-theme="system"] .composer, html[data-om-theme="system"] .os-workspace, html[data-om-theme="system"] .os-profile, html[data-om-theme="system"] .os-stat, html[data-om-theme="system"] .os-panel, html[data-om-theme="system"] .dashboard-card, html[data-om-theme="system"] .overview-metric, html[data-om-theme="system"] #aiSettingsPanel, html[data-om-theme="system"] .settings-shell, html[data-om-theme="system"] .settings-main, html[data-om-theme="system"] .settings-content { background:#111315!important; color:#edf0f3!important; }
+html[data-om-theme="system"] .os-sidebar, html[data-om-theme="system"] .settings-rail { background:#151719!important; border-color:#30343a!important; }
+html[data-om-theme="system"] .os-top, html[data-om-theme="system"] .settings-head, html[data-om-theme="system"] .settings-footer { background:#191c20!important; border-color:#30343a!important; }
+html[data-om-theme="system"] .os-workspace, html[data-om-theme="system"] .os-stat, html[data-om-theme="system"] .os-panel, html[data-om-theme="system"] .dashboard-card, html[data-om-theme="system"] .overview-metric, html[data-om-theme="system"] .composer, html[data-om-theme="system"] .auth-card, html[data-om-theme="system"] .ai-settings-card { background:#1d2024!important; border-color:#363b42!important; color:#edf0f3!important; }
+html[data-om-theme="system"] .os-shell *, html[data-om-theme="system"] #aiSettingsPanel * { color:#e9edf2; }
+html[data-om-theme="system"] .os-nav button, html[data-om-theme="system"] .settings-tab, html[data-om-theme="system"] .settings-back { color:#c4cbd3!important; }
+html[data-om-theme="system"] .os-nav button.active, html[data-om-theme="system"] .os-nav button:hover, html[data-om-theme="system"] .settings-tab.active, html[data-om-theme="system"] .settings-tab:hover { background:#302b48!important; color:#c9baff!important; }
+html[data-om-theme="system"] .message, html[data-om-theme="system"] .assistant, html[data-om-theme="system"] #messages .message.assistant { background:#202429!important; color:#edf0f3!important; border-color:#373e47!important; }
+html[data-om-theme="system"] .user, html[data-om-theme="system"] #messages .message.user { background:#293342!important; color:#f4f6f8!important; border-color:#414e60!important; }
+html[data-om-theme="system"] input, html[data-om-theme="system"] select, html[data-om-theme="system"] textarea, html[data-om-theme="system"] .settings-page input:not([type=checkbox]), html[data-om-theme="system"] .settings-page select, html[data-om-theme="system"] .settings-page textarea { background:#171a1e!important; color:#f1f3f5!important; border-color:#414750!important; }
+html[data-om-theme="system"] input::placeholder, html[data-om-theme="system"] textarea::placeholder { color:#929aa5!important; }
+html[data-om-theme="system"] .settings-page>p, html[data-om-theme="system"] .settings-note, html[data-om-theme="system"] .settings-rail p, html[data-om-theme="system"] .settings-footer span, html[data-om-theme="system"] .os-nav-label, html[data-om-theme="system"] .os-workspace small, html[data-om-theme="system"] .os-profile small { color:#9da6b1!important; }
+html[data-om-theme="system"] .settings-secondary, html[data-om-theme="system"] .settings-danger, html[data-om-theme="system"] .settings-head button, html[data-om-theme="system"] .os-actions button, html[data-om-theme="system"] .os-item button { background:#272c32!important; color:#edf0f3!important; border-color:#414750!important; }
+html[data-om-theme="system"] .settings-footer button, html[data-om-theme="system"] #send, html[data-om-theme="system"] .os-actions .primary { background:#eeeaff!important; color:#17151f!important; border-color:#eeeaff!important; }
+html[data-om-theme="system"] #status, html[data-om-theme="system"] .overview-live { background:#1d3029!important; color:#8ce0b8!important; border-color:#294a3b!important; }
+html[data-om-theme="system"] .os-avatar { background:#303640!important; color:#f5f6f7!important; }
+html[data-om-theme="system"] .message code, html[data-om-theme="system"] .md-code { background:#303640!important; color:#f4f5f6!important; border-color:#454d58!important; }
+
+}
+</style>
 </head>
 <body>
 <div class="os-shell">
@@ -1958,7 +2004,7 @@ async function handleGmailReadCommand(command, pending) {
     const response = await window.omnixApiFetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, threadId: activeChatId, messages: contextMessages }),
+      body: JSON.stringify({ userId, threadId: activeChatId, messages: contextMessages, preferences: workspaceSettings }),
       signal: AbortSignal.timeout(60000)
     });
     const data = await response.json().catch(() => ({}));
@@ -2120,7 +2166,7 @@ async function memoryAction(action) {
   statusLabel.textContent = "● CHECKING MEMORY";
   const pending = addMessage("Checking memory…", "assistant");
   try {
-    const response = await window.omnixApiFetch(API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId, threadId:activeChatId, messages:conversation.slice(-20), aiSettings}), signal:AbortSignal.timeout(65000) });
+    const response = await window.omnixApiFetch(API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId, threadId:activeChatId, messages:conversation.slice(-20), aiSettings, preferences:workspaceSettings}), signal:AbortSignal.timeout(65000) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Memory request failed.");
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("OMNIX returned an empty memory response.");

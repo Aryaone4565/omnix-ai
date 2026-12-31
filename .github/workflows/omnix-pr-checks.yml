@@ -46,7 +46,15 @@ jobs:
                   path.write_text(source, encoding="utf-8")
                   print(f"Prepared {path.name} for syntax checking")
           PY
-          for file in /tmp/omnix-script-*; do
-            [ -f "$file" ] || continue
+          shopt -s nullglob
+          scripts=(/tmp/omnix-*.js /tmp/omnix-*.mjs)
+          if [ "${#scripts[@]}" -eq 0 ]; then
+            echo "No extracted browser scripts were found" >&2
+            exit 1
+          fi
+          for file in "${scripts[@]}"; do
             node --check "$file"
           done
+
+      - name: Run OMNIX Phase 0 regression checks
+        run: python3 tests/phase0-regression.py
