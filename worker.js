@@ -312,7 +312,8 @@ function buildThreadSummary(messages) {
   const answers=turns.filter(m=>m.role==="Assistant").slice(-4).map(m=>m.text.slice(0,160));
   return ("User topics: "+users.join(" | ")+"\nRecent assistant outcomes: "+answers.join(" | ")).slice(0,1800);
 }
-\nfunction buildContextualSearchQuery(contents, currentMessage) {
+
+function buildContextualSearchQuery(contents, currentMessage) {
   const current = String(currentMessage || "").trim();
   const compact = current.length < 120 ||
     /^(?:and|also|what about|how about|in india|price|cost|compare|which one|more|why|when|where|how much|current price|price in india)\b/i.test(current);
