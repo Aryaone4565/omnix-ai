@@ -1510,7 +1510,7 @@ export default {
       const customInstructions = safePreference(preferences.instructions);
       const tone = ["natural","professional","friendly","direct","academic"].includes(preferences.tone) ? preferences.tone : "natural";
       const detail = ["balanced","concise","detailed"].includes(preferences.detail) ? preferences.detail : "balanced";
-      if (preferences.memoryEnabled === false) systemInstruction = systemInstruction.replace(/\\n\\nPERSISTENT USER MEMORIES[\\s\\S]*?(?=\\n\\nUse retrieved memories)/, "");
+      if (preferences.memoryEnabled === false) systemInstruction = systemInstruction.replace(/\n\nPERSISTENT USER MEMORIES[\s\S]*?(?=\n\nUse retrieved memories)/, "");
       if (preferences.useContext !== false) {
         const profileContext = [
           profileName ? "Preferred name: " + profileName : "",
