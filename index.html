@@ -1183,10 +1183,6 @@ html[data-om-theme="dark"] { color-scheme:dark; }
 @media (prefers-color-scheme:dark) {
  html[data-om-theme="system"] { color-scheme:dark; }
 }
-html[data-om-theme="dark"] body,
-@media (prefers-color-scheme:dark) {
- html[data-om-theme="system"] body { background:#111315; color:#f1f2f3; }
-}
 html[data-om-theme="dark"] body { background:#111315; color:#f1f2f3; }
 html[data-om-theme="dark"] .os-shell { background:#17191c; border-color:#303338; box-shadow:0 18px 55px #0005; }
 html[data-om-theme="dark"] .os-sidebar { background:#151719; border-color:#303338; }
@@ -1556,7 +1552,7 @@ let workspaceSettings=readWorkspace();
 function applyOmnixTheme(theme){
   const mode=["light","dark","system"].includes(theme)?theme:"light";
   document.documentElement.dataset.omTheme=mode;
-  document.documentElement.style.colorScheme=mode==="system"?"light":mode;
+  document.documentElement.style.colorScheme=mode==="system"?"light dark":mode;
 }
 applyOmnixTheme(workspaceSettings.theme);
 
