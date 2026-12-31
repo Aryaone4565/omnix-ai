@@ -1174,7 +1174,7 @@ async function startYouTubeOAuth(env,user){
  const hash=b64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(state))));
  await env.OMNIX_DB.prepare("INSERT INTO youtube_oauth_states (state_hash,user_id,expires_at) VALUES (?,?,?)").bind(hash,user.uid,Math.floor(Date.now()/1000)+600).run();
  const u=new URL("https://accounts.google.com/o/oauth2/v2/auth");
- for(const [k,v] of Object.entries({client_id:env.YOUTUBE_CLIENT_ID,redirect_uri:YOUTUBE_REDIRECT_URI,response_type:"code",scope:YOUTUBE_SCOPE,access_type:"offline",prompt:"consent",state}))u.searchParams.set(k,v);
+ for(const [k,v] of Object.entries({client_id:env.YOUTUBE_CLIENT_ID,redirect_uri:YOUTUBE_REDIRECT_URI,response_type:"code",scope:YOUTUBE_SCOPE,access_type:"offline",prompt:"consent select_account",state}))u.searchParams.set(k,v);
  return json({authorizationUrl:u.toString(),expiresIn:600});
 }
 async function youtubeOAuthCallback(request,env){
