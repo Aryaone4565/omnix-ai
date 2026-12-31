@@ -1215,6 +1215,19 @@ export default {
       return json({ error: "Origin not allowed." }, 403);
     }
 
+    if (request.method === "GET" && earlyUrl.pathname === "/agent/tasks") {
+      const user = await verifyFirebaseRequest(request);
+      if (!user) return json({ error: "Sign in to OMNIX first." }, 401);
+      if (!env.OMNIX_DB) return json({ error: "Task storage is not configured." }, 503);
+      await env.OMNIX_DB.prepare(
+        "CREATE TABLE IF NOT EXISTS omnix_agent_tasks (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, prompt TEXT NOT NULL, plan_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'planned', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+      ).run();
+      const rows = await env.OMNIX_DB.prepare(
+        "SELECT id, title, prompt, plan_json, status, created_at, updated_at FROM omnix_agent_tasks WHERE user_id = ? ORDER BY created_at DESC LIMIT 50"
+      ).bind(user.uid).all();
+      return json({ tasks: (rows.results || []).map(row => ({ ...row, plan: (() => { try { return JSON.parse(row.plan_json); } catch { return null; } })() })) });
+    }
+
     if (request.method === "GET") {
       return json({
         status: "OMNIX brain is online",
@@ -1268,6 +1281,51 @@ export default {
 
     const authenticatedUser = await verifyFirebaseRequest(request);
     if (!authenticatedUser) return json({ error: "Sign in to OMNIX AI with Firebase first." }, 401);
+
+    if (url.pathname === "/agent/tasks") {
+      if (!env.OMNIX_DB) return json({ error: "Task storage is not configured." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Send valid JSON." }, 400); }
+      const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+      if (!prompt || prompt.length > 2_000) return json({ error: "Describe a task using 1 to 2,000 characters." }, 400);
+      if (isRateLimited("agent:" + authenticatedUser.uid)) return json({ error: "Too many task-planning requests. Try again shortly." }, 429);
+      await env.OMNIX_DB.prepare(
+        "CREATE TABLE IF NOT EXISTS omnix_agent_tasks (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, prompt TEXT NOT NULL, plan_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'planned', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+      ).run();
+      const quota = await consumeDailyQuota(env.OMNIX_DB, authenticatedUser.uid, "gemini");
+      if (!quota.trackingAvailable || !quota.userAllowed) return json({ error: "OMNIX usage protection is unavailable or the daily request limit has been reached." }, 429);
+      const instruction = "You are the task planner for OMNIX, a cloud AI workspace. Convert the user's goal into a safe, practical execution plan. Do not claim to have executed anything. Do not propose unsolicited messages, purchases, account changes, destructive operations, or actions outside the user's request. For consequential actions, mark approvalRequired true. Return ONLY valid JSON with this exact shape: {\"title\":\"short task title\",\"summary\":\"one sentence\",\"steps\":[{\"title\":\"step name\",\"description\":\"what this step involves\",\"tool\":\"research|reasoning|files|github|report|manual\",\"approvalRequired\":false}]}. Include 2 to 8 concise steps. If the request is unsafe or impossible, return a safe plan explaining the limitation.";
+      const contents = [{ role: "user", parts: [{ text: prompt }] }];
+      const result = await callAIProviderRouter({
+        mode: "auto", provider: "gemini", env, systemInstruction: instruction,
+        contents, thinkingLevel: "low", quota, allowFallback: true
+      });
+      if (!result.ok) return json({ error: result.message || "Could not create a task plan.", model: result.model || "" }, result.status || 502);
+      let plan;
+      try {
+        const raw = String(result.answer || "").trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
+        plan = JSON.parse(raw);
+      } catch {
+        return json({ error: "The AI returned an invalid task plan. Please try again.", model: result.model || "" }, 502);
+      }
+      if (!plan || typeof plan.title !== "string" || typeof plan.summary !== "string" || !Array.isArray(plan.steps) || plan.steps.length < 1 || plan.steps.length > 8) {
+        return json({ error: "The AI returned an incomplete task plan. Please try again.", model: result.model || "" }, 502);
+      }
+      plan.steps = plan.steps.map(step => ({
+        title: String(step?.title || "Planned step").slice(0, 120),
+        description: String(step?.description || "").slice(0, 500),
+        tool: ["research","reasoning","files","github","report","manual"].includes(step?.tool) ? step.tool : "manual",
+        approvalRequired: Boolean(step?.approvalRequired)
+      }));
+      const now = new Date().toISOString();
+      const id = crypto.randomUUID();
+      const title = plan.title.trim().slice(0, 120) || "New task";
+      await env.OMNIX_DB.prepare(
+        "INSERT INTO omnix_agent_tasks (id, user_id, title, prompt, plan_json, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'planned', ?, ?)"
+      ).bind(id, authenticatedUser.uid, title, prompt, JSON.stringify(plan), now, now).run();
+      return json({ task: { id, title, prompt, plan, status: "planned", created_at: now, updated_at: now }, model: result.model || "", provider: result.provider || "" }, 201);
+    }
+
 
 
     if (url.pathname === "/live/analyze") {
