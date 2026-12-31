@@ -16,4 +16,5 @@ assert 'const saved = memoryEnabled' in worker, "Saved-memory retrieval is not g
 assert 'const summaryRows = recallEnabled' in worker, "Cross-chat summary retrieval is not gated"
 assert 'if (memoryEnabled) await saveDurableMemories' in worker, "Automatic memory saving is not gated"
 assert 'if (preferences.memoryEnabled === false)' in worker, "Memory context suppression is missing"
+assert r"\nfunction buildContextualSearchQuery" not in worker, "Worker contains a stray literal newline escape before a function"
 print("OMNIX Phase 0 static regression checks passed.")
