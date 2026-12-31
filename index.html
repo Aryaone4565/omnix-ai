@@ -1177,6 +1177,120 @@ textarea::placeholder { color:#777!important; }
 @keyframes omniOrbDone{0%{transform:scale(1)}45%{transform:scale(1.28);filter:brightness(1.7)}100%{transform:scale(1)}}
 @keyframes omniOrbError{35%{transform:scale(1.16);box-shadow:0 0 20px #ef4444aa}}
 @media(prefers-reduced-motion:reduce){.omnix-composer-orb{animation:none!important}}
+
+/* OMNIX theme engine: light, dark and device-matched modes */
+html[data-om-theme="dark"] { color-scheme:dark; }
+@media (prefers-color-scheme:dark) {
+ html[data-om-theme="system"] { color-scheme:dark; }
+}
+html[data-om-theme="dark"] body,
+@media (prefers-color-scheme:dark) {
+ html[data-om-theme="system"] body { background:#111315; color:#f1f2f3; }
+}
+html[data-om-theme="dark"] body { background:#111315; color:#f1f2f3; }
+html[data-om-theme="dark"] .os-shell { background:#17191c; border-color:#303338; box-shadow:0 18px 55px #0005; }
+html[data-om-theme="dark"] .os-sidebar { background:#151719; border-color:#303338; }
+html[data-om-theme="dark"] .os-workspace,
+html[data-om-theme="dark"] .os-stat,
+html[data-om-theme="dark"] .os-panel,
+html[data-om-theme="dark"] .overview-metric,
+html[data-om-theme="dark"] .overview-actions button { background:#1d2023; border-color:#34383d; color:#eceef0; }
+html[data-om-theme="dark"] .os-workspace small,
+html[data-om-theme="dark"] .os-nav-label,
+html[data-om-theme="dark"] .os-profile small,
+html[data-om-theme="dark"] .os-stat small,
+html[data-om-theme="dark"] .os-stat em,
+html[data-om-theme="dark"] .os-panel p,
+html[data-om-theme="dark"] .overview-metric small,
+html[data-om-theme="dark"] .overview-metric span,
+html[data-om-theme="dark"] .overview-actions span,
+html[data-om-theme="dark"] .os-item small { color:#9da3aa; }
+html[data-om-theme="dark"] .os-nav button { color:#b9bec5; }
+html[data-om-theme="dark"] .os-nav button.active,
+html[data-om-theme="dark"] .os-nav button:hover { background:#2b2f34; color:#fff; }
+html[data-om-theme="dark"] .os-avatar { background:#30343a; color:#f4f4f5; }
+html[data-om-theme="dark"] .os-top { background:#191b1e; border-color:#303338; }
+html[data-om-theme="dark"] .os-actions button { background:#24272b; border-color:#3a3e43; color:#e6e8eb; }
+html[data-om-theme="dark"] .os-actions .primary { background:#f0f1f2; color:#17191c; border-color:#f0f1f2; }
+html[data-om-theme="dark"] #status { background:#1d3029; border-color:#294a3b; color:#8ce0b8; }
+html[data-om-theme="dark"] #chat { background:#17191c; }
+html[data-om-theme="dark"] .message,
+html[data-om-theme="dark"] .assistant { background:#202327; color:#eceef0; border-color:#363a40; }
+html[data-om-theme="dark"] .user { background:#29313d; color:#f3f5f7; border-color:#414c5b; }
+html[data-om-theme="dark"] .message strong,
+html[data-om-theme="dark"] .md-heading { color:#fff; }
+html[data-om-theme="dark"] .message code { background:#30343a; border-color:#454a51; color:#f1f2f3; }
+html[data-om-theme="dark"] footer { background:#17191c; border-color:#303338; }
+html[data-om-theme="dark"] .composer,
+html[data-om-theme="dark"] .memory-tools button { background:#202327; border-color:#3b4047; color:#e7e9ec; }
+html[data-om-theme="dark"] textarea { color:#f4f4f5; }
+html[data-om-theme="dark"] textarea::placeholder { color:#858c95; }
+html[data-om-theme="dark"] #send { background:#e7e9ec; color:#17191c; }
+html[data-om-theme="dark"] .note { color:#858c95; }
+html[data-om-theme="dark"] .auth-card,
+html[data-om-theme="dark"] .ai-settings-card { background:#202327; color:#f1f2f3; border-color:#3b4047; }
+html[data-om-theme="dark"] .auth-card p,
+html[data-om-theme="dark"] .ai-settings-card p { color:#aeb4bc; }
+html[data-om-theme="dark"] .auth-card label,
+html[data-om-theme="dark"] .ai-settings-card label { color:#d8dce1; }
+html[data-om-theme="dark"] .auth-card input,
+html[data-om-theme="dark"] .ai-settings-card select { background:#17191c; color:#f1f2f3; border-color:#41464e; }
+html[data-om-theme="dark"] .auth-buttons button,
+html[data-om-theme="dark"] .ai-settings-actions button,
+html[data-om-theme="dark"] #googleSignInBtn,
+html[data-om-theme="dark"] .ai-back { background:#2a2e33; color:#f1f2f3; border-color:#41464e; }
+html[data-om-theme="dark"] .auth-buttons button:first-child,
+html[data-om-theme="dark"] .ai-settings-actions button:first-child { background:#e7e9ec; color:#17191c; }
+html[data-om-theme="dark"] .ai-settings-header { border-color:#383d43; }
+html[data-om-theme="dark"] .ai-settings-header>span { color:#929aa4; }
+html[data-om-theme="dark"] .os-item { border-color:#30343a; }
+html[data-om-theme="dark"] .os-item button { background:#25292e; border-color:#3b4047; color:#e7e9ec; }
+html[data-om-theme="dark"] .overview-live { background:#1d3029; border-color:#294a3b; color:#8ce0b8; }
+html[data-om-theme="dark"] .overview-actions b { color:#eceef0; }
+html[data-om-theme="dark"] .overview-actions button:hover { background:#292d32; border-color:#59616b; }
+html[data-om-theme="dark"] .connector-callout { color:#eceef0; }
+@media (prefers-color-scheme:dark) {
+ html[data-om-theme="system"] body { background:#111315; color:#f1f2f3; }
+ html[data-om-theme="system"] .os-shell { background:#17191c; border-color:#303338; }
+ html[data-om-theme="system"] .os-sidebar { background:#151719; border-color:#303338; }
+ html[data-om-theme="system"] .os-workspace,
+ html[data-om-theme="system"] .os-stat,
+ html[data-om-theme="system"] .os-panel,
+ html[data-om-theme="system"] .overview-metric,
+ html[data-om-theme="system"] .overview-actions button { background:#1d2023; border-color:#34383d; color:#eceef0; }
+ html[data-om-theme="system"] .os-nav button { color:#b9bec5; }
+ html[data-om-theme="system"] .os-nav button.active,
+ html[data-om-theme="system"] .os-nav button:hover { background:#2b2f34; color:#fff; }
+ html[data-om-theme="system"] .os-top,
+ html[data-om-theme="system"] #chat,
+ html[data-om-theme="system"] footer { background:#17191c; border-color:#303338; }
+ html[data-om-theme="system"] .os-actions button,
+ html[data-om-theme="system"] .composer,
+ html[data-om-theme="system"] .memory-tools button { background:#202327; border-color:#3b4047; color:#e7e9ec; }
+ html[data-om-theme="system"] .message,
+ html[data-om-theme="system"] .assistant { background:#202327; color:#eceef0; border-color:#363a40; }
+ html[data-om-theme="system"] .user { background:#29313d; color:#f3f5f7; }
+ html[data-om-theme="system"] .message strong,
+ html[data-om-theme="system"] .md-heading,
+ html[data-om-theme="system"] .overview-actions b { color:#fff; }
+ html[data-om-theme="system"] .overview-metric small,
+ html[data-om-theme="system"] .overview-metric span,
+ html[data-om-theme="system"] .overview-actions span,
+ html[data-om-theme="system"] .os-panel p,
+ html[data-om-theme="system"] .os-stat em { color:#9da3aa; }
+ html[data-om-theme="system"] textarea { color:#f4f4f5; }
+ html[data-om-theme="system"] .auth-card,
+ html[data-om-theme="system"] .ai-settings-card { background:#202327; color:#f1f2f3; border-color:#3b4047; }
+ html[data-om-theme="system"] .auth-card input,
+ html[data-om-theme="system"] .ai-settings-card select { background:#17191c; color:#f1f2f3; border-color:#41464e; }
+ html[data-om-theme="system"] .auth-card p,
+ html[data-om-theme="system"] .ai-settings-card p { color:#aeb4bc; }
+ html[data-om-theme="system"] .auth-buttons button,
+ html[data-om-theme="system"] .ai-settings-actions button,
+ html[data-om-theme="system"] #googleSignInBtn,
+ html[data-om-theme="system"] .ai-back { background:#2a2e33; color:#f1f2f3; border-color:#41464e; }
+}
+
 </style>
 <style>
 
@@ -1252,7 +1366,7 @@ textarea::placeholder{color:#777!important}
 <section class="settings-page" data-page="personal"><h3>How OMNIX replies</h3><p>Set a default response style. You can override it in any chat.</p><label>Tone<select id="settingsTone"><option value="natural">Natural and conversational</option><option value="professional">Professional</option><option value="friendly">Friendly and encouraging</option><option value="direct">Direct and concise</option><option value="academic">Detailed and academic</option></select></label><label>Answer detail<select id="settingsDetail"><option value="balanced">Balanced</option><option value="concise">Concise</option><option value="detailed">Detailed</option></select></label><label>Custom instructions<textarea id="settingsInstructions" rows="5" maxlength="1200" placeholder="Explain things step by step, use examples, avoid jargon…"></textarea></label><label class="settings-check"><input type="checkbox" id="settingsUseContext" checked> Use my profile and preferences when relevant</label></section>
 <section class="settings-page" data-page="memory"><h3>Memory</h3><p>Control how OMNIX uses saved memories and older conversations.</p><label class="settings-check"><input type="checkbox" id="settingsMemoryEnabled" checked> Use saved memories</label><label class="settings-check"><input type="checkbox" id="settingsRecallEnabled" checked> Recall relevant past conversations</label><button id="settingsOpenMemory" class="settings-secondary">Open Memory manager →</button><p class="settings-note">Review or clear saved memories from the Memory manager.</p></section>
 <section class="settings-page" data-page="ai"><h3>AI & models</h3><p>Choose how OMNIX selects available models.</p><label>Provider mode<select id="aiModeSelect"><option value="auto">Smart Auto</option><option value="manual">Manual</option></select></label><label>Preferred provider<select id="aiProviderSelect"><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="cloudflare">Cloudflare Workers AI</option><option value="openrouter">OpenRouter</option><option value="cohere">Cohere</option></select></label><label class="settings-check"><input type="checkbox" id="aiFallbackToggle" checked> Allow backup providers</label><p class="settings-note">API keys remain on the server.</p></section>
-<section class="settings-page" data-page="appearance"><h3>Appearance</h3><p>Workspace display preferences.</p><label>Theme<select id="settingsTheme"><option value="light">Light</option><option value="dark">Dark (coming soon)</option><option value="system">Match device (coming soon)</option></select></label><label class="settings-check"><input type="checkbox" id="settingsMotion" checked> Enable animations</label></section>
+<section class="settings-page" data-page="appearance"><h3>Appearance</h3><p>Workspace display preferences.</p><label>Theme<select id="settingsTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Match device</option></select></label><label class="settings-check"><input type="checkbox" id="settingsMotion" checked> Enable animations</label></section>
 <section class="settings-page" data-page="data"><h3>Data controls</h3><p>Manage local data saved by this browser.</p><p id="settingsChatCount">0 saved chats</p><button id="settingsExportData" class="settings-secondary">Export chat history and preferences</button><button id="settingsClearChats" class="settings-danger">Delete all local chat history</button><p class="settings-note">This does not delete server-side memories.</p></section>
 </div><footer class="settings-footer"><span id="settingsSaveStatus">Settings are stored on this device.</span><button id="aiSettingsSave">Save changes</button></footer></div></div></section>
 <section id="authPanel" aria-labelledby="authHeading" hidden><div class="auth-card"><div class="logo auth-logo">OMNIX</div><h1 id="authHeading">Your AI. Your space.</h1><p>Sign in to access your personal OMNIX workspace. Your saved memories will be tied to your account.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password"><div class="auth-buttons"><button type="button" id="emailSignInBtn">Sign in</button><button type="button" id="emailSignUpBtn">Create account</button></div><div class="auth-divider">OR</div><button type="button" id="googleSignInBtn">Continue with Google</button><p id="authStatus" role="status" aria-live="polite">Connecting to secure sign-in…</p></div></section>
@@ -1439,6 +1553,13 @@ const defaultWorkspace={name:"",about:"",tone:"natural",detail:"balanced",instru
 function workspaceKey(){return WORKSPACE_KEY+(window.omnixFirebaseUser?.uid||"guest");}
 function readWorkspace(){try{return {...defaultWorkspace,...JSON.parse(localStorage.getItem(workspaceKey())||"{}")};}catch{return {...defaultWorkspace};}}
 let workspaceSettings=readWorkspace();
+function applyOmnixTheme(theme){
+  const mode=["light","dark","system"].includes(theme)?theme:"light";
+  document.documentElement.dataset.omTheme=mode;
+  document.documentElement.style.colorScheme=mode==="system"?"light":mode;
+}
+applyOmnixTheme(workspaceSettings.theme);
+
 function openAISettings(){workspaceSettings=readWorkspace();const fields={settingsName:"name",settingsAbout:"about",settingsTone:"tone",settingsDetail:"detail",settingsInstructions:"instructions",settingsTheme:"theme"};for(const [id,key] of Object.entries(fields))document.getElementById(id).value=workspaceSettings[key]??defaultWorkspace[key];for(const [id,key] of Object.entries({settingsUseContext:"useContext",settingsMemoryEnabled:"memoryEnabled",settingsRecallEnabled:"recallEnabled",settingsMotion:"motion"}))document.getElementById(id).checked=workspaceSettings[key]!==false;aiModeSelect.value=aiSettings.mode;aiProviderSelect.value=aiSettings.provider;aiFallbackToggle.checked=aiSettings.fallback;document.getElementById("settingsChatCount").textContent=chatHistory.length+" saved chats";document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x.dataset.tab==="profile"));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page==="profile"));document.getElementById("settingsHeading").textContent="Profile";aiSettingsPanel.hidden=false;}
 document.querySelectorAll(".settings-tab").forEach(x=>x.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(y=>y.classList.toggle("active",y===x));document.querySelectorAll(".settings-page").forEach(y=>y.classList.toggle("active",y.dataset.page===x.dataset.tab));document.getElementById("settingsHeading").textContent=x.textContent.replace(/^\S+\s*/,"");}));
 document.getElementById("settingsOpenMemory").onclick=()=>{aiSettingsPanel.hidden=true;setOsPage("memory");memoryAction("show");};
@@ -1452,6 +1573,7 @@ document.getElementById("aiSettingsBack").addEventListener("click", () => { aiSe
 document.getElementById("aiSettingsSave").addEventListener("click", () => {
   workspaceSettings={name:document.getElementById("settingsName").value.trim(),about:document.getElementById("settingsAbout").value.trim(),tone:document.getElementById("settingsTone").value,detail:document.getElementById("settingsDetail").value,instructions:document.getElementById("settingsInstructions").value.trim(),useContext:document.getElementById("settingsUseContext").checked,memoryEnabled:document.getElementById("settingsMemoryEnabled").checked,recallEnabled:document.getElementById("settingsRecallEnabled").checked,theme:document.getElementById("settingsTheme").value,motion:document.getElementById("settingsMotion").checked};
   localStorage.setItem(workspaceKey(),JSON.stringify(workspaceSettings));
+  applyOmnixTheme(workspaceSettings.theme);
   const profileLabel=document.querySelector(".os-profile-text b");if(profileLabel)profileLabel.textContent=workspaceSettings.name||"OMNIX user";
   document.getElementById("settingsSaveStatus").textContent="Saved on this device.";
   aiSettings = {
