@@ -55,3 +55,6 @@ jobs:
           for file in "${scripts[@]}"; do
             node --check "$file"
           done
+
+      - name: Run OMNIX Phase 0 regression checks
+        run: python3 tests/phase0-regression.py
