@@ -34,7 +34,7 @@ jobs:
           import pathlib
           import re
 
-          for html_name in ("index.html", "connectors.html"):
+          for html_name in ("index.html", "connectors.html", "agent.html"):
               html = pathlib.Path(html_name).read_text(encoding="utf-8")
               scripts = re.findall(r'<script\b([^>]*)>(.*?)</script\s*>', html, re.IGNORECASE | re.DOTALL)
               if not scripts:
@@ -58,3 +58,6 @@ jobs:
 
       - name: Run OMNIX Phase 0 regression checks
         run: python3 tests/phase0-regression.py
+
+      - name: Run OMNIX Phase 1 regression checks
+        run: python3 tests/phase1-regression.py
