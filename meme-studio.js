@@ -168,11 +168,28 @@ $("exportVideo").onclick=async()=>{
  finally{button.disabled=false;}
 };
 async function refreshYouTubeStatus(){
- const el=$("youtubeStatus");
+ const el=$("youtubeStatus"),button=$("refreshYouTube");
+ if(!el){console.error("OMNIX Meme Studio: youtubeStatus element was not found.");return;}
  if(!window.omnixMemeAuth?.user){youtubeConnected=false;el.textContent="Sign in to OMNIX first.";el.className="status warn";updateUploadButton();return;}
- try{const token=await window.omnixMemeAuth.getToken();const res=await fetch(API_URL+"/youtube/status",{headers:{Authorization:"Bearer "+token},cache:"no-store"});const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not check connection.");youtubeConnected=Boolean(data.connected);el.textContent=youtubeConnected?"YouTube channel connected · upload permission saved.":"YouTube is not connected yet.";el.className="status "+(youtubeConnected?"good":"warn");}
- catch(e){el.textContent=e.message;el.className="status warn";youtubeConnected=false;}
- updateUploadButton();
+ if(button){button.disabled=true;button.textContent="Checking…";}
+ el.textContent="Checking YouTube connection…";
+ el.className="status";
+ try{
+  const token=await window.omnixMemeAuth.getToken();
+  const res=await fetch(API_URL+"/youtube/status",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"Connection check failed (HTTP "+res.status+").");
+  youtubeConnected=Boolean(data.connected);
+  el.textContent=youtubeConnected?"YouTube channel connected · upload permission saved.":"Not connected: Google authorization is not linked to this OMNIX account yet.";
+  el.className="status "+(youtubeConnected?"good":"warn");
+ }catch(e){
+  youtubeConnected=false;
+  el.textContent="Could not check YouTube: "+(e.message||"Network or sign-in error. Try again.");
+  el.className="status warn";
+ }finally{
+  if(button){button.disabled=false;button.textContent="Refresh status";}
+  updateUploadButton();
+ }
 }
 function updateUploadButton(){const ready=Boolean(renderBlob&&youtubeConnected&&$("uploadCompliance").checked&&$("madeForKids").value);$("uploadYouTube").disabled=!ready;}
 window.omnixMemeOnAuthChanged=user=>{const el=$("authStatus");el.textContent=user?"Signed in to OMNIX.":"Not signed in · Open OMNIX and sign in first.";el.className="status "+(user?"good":"warn");refreshYouTubeStatus();};
