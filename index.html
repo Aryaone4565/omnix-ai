@@ -1288,29 +1288,6 @@ html[data-om-theme="dark"] .connector-callout { color:#eceef0; }
 }
 
 
-/* Mobile keyboard + reliable chat scrolling */
-@media (max-width:700px) {
-  html, body { height:100%; min-height:0; }
-  body { height:var(--omni-viewport-height,100dvh); min-height:0; overflow:hidden; }
-  .os-shell {
-    height:var(--omni-viewport-height,100dvh)!important;
-    min-height:0!important;
-    margin:0!important;
-    border-radius:0!important;
-    overflow:hidden!important;
-  }
-  .os-main { height:100%; min-height:0!important; }
-  #chat {
-    flex:1 1 auto!important;
-    min-height:0!important;
-    overflow-y:auto!important;
-    overscroll-behavior:contain;
-    -webkit-overflow-scrolling:touch;
-    scroll-padding-bottom:18px;
-  }
-  footer { flex:0 0 auto!important; position:relative!important; }
-  #composer { margin-bottom:0; }
-}
 </style>
 <style>
 
@@ -1404,6 +1381,27 @@ html[data-om-theme="system"] .os-avatar { background:#303640!important; color:#f
 html[data-om-theme="system"] .message code, html[data-om-theme="system"] .md-code { background:#303640!important; color:#f4f5f6!important; border-color:#454d58!important; }
 
 }
+</style>
+<style>
+
+/* Mobile keyboard + reliable chat scrolling */
+@media (max-width:700px) {
+  html, body { height:100%!important; min-height:0!important; }
+  body { height:var(--omni-viewport-height,100dvh)!important; min-height:0!important; overflow:hidden!important; }
+  .os-shell {
+    width:100%!important; max-width:none!important;
+    height:var(--omni-viewport-height,100dvh)!important;
+    min-height:0!important; margin:0!important; border-radius:0!important; overflow:hidden!important;
+  }
+  .os-main { display:flex!important; flex-direction:column!important; height:100%!important; min-height:0!important; }
+  #chat {
+    flex:1 1 auto!important; min-height:0!important; overflow-y:auto!important;
+    overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scroll-padding-bottom:18px;
+  }
+  footer { flex:0 0 auto!important; position:relative!important; }
+  #composer { margin-bottom:0; }
+}
+
 </style>
 </head>
 <body>
