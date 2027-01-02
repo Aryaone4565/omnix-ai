@@ -1496,11 +1496,27 @@ export default {
 
       const message = getMessageText(body);
       if (!message) return json({ error: "Type a message first." }, 400);
-      const lower = message.toLowerCase();
 
-      // Show saved memories for this signed-in account.
-      if (/^(show|list|what are) (my )?(saved )?memories\??$/.test(lower) ||
-          lower === "what do you remember about me?") {
+      // Memory commands accept natural phrasing and a small set of common typing variants.
+      // Destructive operations remain deterministic and are scoped to the verified Firebase UID.
+      const cleanCommand = value => String(value || "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/[.!?]+$/g, "")
+        .replace(/\\s+/g, " ")
+        .trim();
+      const commandText = cleanCommand(message)
+        .replace(/\\btepl5\\b/g, "replying")
+        .replace(/\\brepl(?:y|ying)g\\b/g, "replying")
+        .replace(/\\breplly\\b/g, "replying")
+        .replace(/\\bemojies\\b/g, "emojis");
+
+      const showMemoryIntent =
+        /^(?:(?:hey )?omnix[, ]*)?(?:please )?(?:show|list|display|view|tell me) (?:me )?(?:(?:all|my) )?(?:(?:saved|stored|personal) )?memories$/.test(commandText) ||
+        /^(?:what|which) memories (?:have you saved|do you have|are saved)(?: for me)?$/.test(commandText) ||
+        /^(?:what do you remember about me|show me what you remember)$/.test(commandText);
+      if (showMemoryIntent) {
         const rows = await env.OMNIX_DB
           .prepare("SELECT id, memory, category, created_at FROM memories WHERE user_id = ? ORDER BY id DESC LIMIT 50")
           .bind(userId)
@@ -1508,45 +1524,69 @@ export default {
         const list = rows.results || [];
         return json({
           reply: list.length
-            ? "Here's what I remember:\n" + list.map(row => "- #" + row.id + " [" + row.category + "] " + normalizeMemoryFact(row.memory)).join("\n")
-            : "I don't have any saved personal memories yet. Say “Remember that …” to save one.",
+            ? "Here's what I remember:\\n" + list.map(row => "- #" + row.id + " [" + row.category + "] " + normalizeMemoryFact(row.memory)).join("\\n")
+            : "I don't have any saved personal memories yet. Tell me what you'd like me to remember.",
           memories: list
         });
       }
 
-      // Delete saved memories only for this signed-in account.
-      if (/^(forget|delete|clear) (all )?(my )?(saved )?memories\.?$/i.test(message)) {
-        await env.OMNIX_DB
+      const forgetMemoryIntent =
+        /^(?:(?:hey )?omnix[, ]*)?(?:please )?(?:forget|delete|clear|remove|erase) (?:all )?(?:of )?(?:my )?(?:(?:saved|stored|personal) )?(?:memories|memory)$/.test(commandText) ||
+        /^(?:forget|delete|clear|remove) everything you remember about me$/.test(commandText);
+      if (forgetMemoryIntent) {
+        const result = await env.OMNIX_DB
           .prepare("DELETE FROM memories WHERE user_id = ?")
           .bind(userId)
           .run();
-        return json({ reply: "Done. I've deleted the saved memories associated with this signed-in account." });
+        return json({
+          reply: "I've cleared the saved memories for this account.",
+          memoryAction: "delete_all",
+          success: true,
+          changes: Number(result?.meta?.changes || 0)
+        });
       }
 
-      // Only explicit memory requests are stored.
-      const explicit = message.match(/^(?:omnix[, ]*)?(?:remember(?: that)?|save (?:this|that))\s*[:,-]?\s*(.{3,1000})$/i);
+      // Explicit remember/save phrasing. Correct only recognised, unambiguous typos;
+      // never silently rewrite an unknown word or claim a correction was understood.
+      const explicit = commandText.match(/^(?:(?:hey )?omnix[, ]*)?(?:please )?(?:remember(?: that| to)?|save (?:this|that))\\s*[:,-]?\\s*(.{3,1000})$/i);
       if (explicit) {
-        const memory = normalizeMemoryFact(explicit[1].trim().slice(0, 1000));
+        let memory = explicit[1].trim().slice(0, 1000);
+        memory = memory
+          .replace(/\\btepl5\\b/gi, "replying")
+          .replace(/\\breplly\\b/gi, "replying")
+          .replace(/\\bemojies\\b/gi, "emojis")
+          .replace(/\\s+/g, " ")
+          .replace(/[.!?]+$/, "");
+        if (/^always use emojis while replying$/i.test(memory)) {
+          memory = "Always use emojis while replying.";
+        } else {
+          memory = normalizeMemoryFact(memory);
+        }
         const exists = await env.OMNIX_DB
           .prepare("SELECT id FROM memories WHERE user_id = ? AND lower(memory) = lower(?) LIMIT 1")
           .bind(userId, memory)
           .first();
 
+        let savedId = exists?.id || null;
         if (!exists) {
-          await env.OMNIX_DB
+          const inserted = await env.OMNIX_DB
             .prepare("INSERT INTO memories (user_id, memory, category) VALUES (?, ?, ?)")
             .bind(
               userId,
               memory,
-              /creator|created|my name|i am|i'm/i.test(memory) ? "identity" : "general"
+              /creator|created|my name|i am|i'm/i.test(memory) ? "identity" : "preferences"
             )
             .run();
+          savedId = inserted?.meta?.last_row_id || null;
         }
 
         return json({
-          reply: memory === "The signed-in user says they are OMNIX's creator."
-            ? "Got it — I'll remember that you're my creator."
-            : "Got it — I've saved that in OMNIX's persistent memory for your signed-in account."
+          reply: exists
+            ? "That preference is already saved in OMNIX's memory."
+            : "Saved. I'll use this preference in future replies.",
+          memoryAction: "save",
+          success: true,
+          memory: { id: savedId, memory, category: /creator|created|my name|i am|i'm/i.test(memory) ? "identity" : "preferences" }
         });
       }
 
