@@ -1384,22 +1384,47 @@ html[data-om-theme="system"] .message code, html[data-om-theme="system"] .md-cod
 </style>
 <style>
 
-/* Mobile keyboard + reliable chat scrolling */
+/* Mobile chat composer: pin it to the bottom, above the Android keyboard */
 @media (max-width:700px) {
-  html, body { height:100%!important; min-height:0!important; }
-  body { height:var(--omni-viewport-height,100dvh)!important; min-height:0!important; overflow:hidden!important; }
+  html, body {
+    width:100%!important; height:100%!important; min-height:0!important;
+    margin:0!important; overflow:hidden!important;
+  }
+  body { height:var(--omni-viewport-height,100dvh)!important; }
   .os-shell {
-    width:100%!important; max-width:none!important;
+    position:fixed!important; inset:0!important;
+    width:100vw!important; max-width:none!important;
     height:var(--omni-viewport-height,100dvh)!important;
-    min-height:0!important; margin:0!important; border-radius:0!important; overflow:hidden!important;
+    min-height:0!important; margin:0!important;
+    display:block!important; overflow:hidden!important;
+    border-radius:0!important;
   }
-  .os-main { display:flex!important; flex-direction:column!important; height:100%!important; min-height:0!important; }
-  #chat {
-    flex:1 1 auto!important; min-height:0!important; overflow-y:auto!important;
-    overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scroll-padding-bottom:18px;
+  .os-main {
+    position:absolute!important; inset:0!important;
+    width:100%!important; height:100%!important;
+    min-height:0!important; max-height:none!important;
+    display:flex!important; flex-direction:column!important;
+    overflow:hidden!important;
   }
-  footer { flex:0 0 auto!important; position:relative!important; }
-  #composer { margin-bottom:0; }
+  .os-top { flex:0 0 62px!important; }
+  main#chat {
+    display:flex!important; flex:1 1 0!important;
+    flex-direction:column!important; min-height:0!important;
+    height:auto!important; overflow-y:auto!important;
+    overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  }
+  #messages { flex:0 0 auto; width:100%; }
+  .welcome { flex:0 0 auto; }
+  .os-main > footer {
+    display:block!important; flex:0 0 auto!important;
+    position:relative!important; inset:auto!important;
+    width:100%!important; margin-top:auto!important;
+    z-index:5!important; padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
+    background:#fff!important;
+  }
+  #memoryTools { margin-bottom:6px!important; }
+  #composer { width:100%!important; margin:0 auto!important; }
+  #input { min-height:44px; max-height:120px; }
 }
 
 </style>
