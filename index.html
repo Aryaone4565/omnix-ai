@@ -1288,6 +1288,18 @@ html[data-om-theme="dark"] .connector-callout { color:#eceef0; }
 }
 
 
+
+/* Structured saved-memory cards */
+.memory-results { display:grid; gap:12px; margin:8px 0 4px; }
+.memory-results-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#e9e7ff; font-weight:750; font-size:15px; margin:2px 0 3px; }
+.memory-results-count { color:#9da8c2; font-size:11px; font-weight:600; }
+.memory-card { padding:14px 15px; border:1px solid rgba(157,170,205,.18); border-radius:15px; background:linear-gradient(145deg,rgba(25,31,49,.96),rgba(15,20,33,.96)); }
+.memory-card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.memory-card-id { color:#c9baff; font-size:12px; font-weight:750; letter-spacing:.02em; }
+.memory-card-category { display:inline-flex; align-items:center; max-width:65%; padding:4px 9px; border:1px solid rgba(167,139,250,.25); border-radius:999px; background:rgba(139,92,246,.12); color:#d8ccff; font-size:10px; font-weight:700; text-transform:capitalize; overflow-wrap:anywhere; }
+.memory-card-content { color:#eef0f8; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+@media(max-width:520px) { .memory-card { padding:12px; } .memory-card-content { font-size:13px; } }
+
 </style>
 <style>
 
@@ -2202,7 +2214,7 @@ async function submitMessage() {
     if (!response.ok) throw new Error(data.error || "The AI service returned an error (" + response.status + ").");
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("OMNIX received an empty response. Please try again.");
     setOmnixOrbState("responding");
-    renderFormattedText(pending, data.reply);
+    renderMemoryResponse(pending, data.reply);
     renderSources(pending, data.sources, data.webSearchUnavailable);
     setOmnixOrbState("done");
     conversation.push({ role: "assistant", content: data.reply });
@@ -2234,6 +2246,58 @@ async function submitMessage() {
   }
 }
 
+
+function renderMemoryResponse(element, reply) {
+  const source = String(reply == null ? "" : reply).replace(/\\r\\n?/g, "\\n");
+  const records = [];
+  const recordPattern = /^\\s*#(\\d+)\\s*\\[([^\\]]+)\\]\\s*(.+?)\\s*$/gm;
+  let match;
+  while ((match = recordPattern.exec(source)) !== null) {
+    records.push({ id: match[1], category: match[2].trim(), content: match[3].trim() });
+  }
+  if (!records.length) {
+    renderFormattedText(element, source);
+    return false;
+  }
+
+  element.replaceChildren();
+  element.classList.remove("omni-writing");
+  element.classList.add("omni-writing");
+  const heading = document.createElement("div");
+  heading.className = "memory-results-heading";
+  const title = document.createElement("span");
+  title.textContent = "Saved memories";
+  const count = document.createElement("span");
+  count.className = "memory-results-count";
+  count.textContent = records.length + (records.length === 1 ? " memory" : " memories");
+  heading.append(title, count);
+
+  const results = document.createElement("div");
+  results.className = "memory-results";
+  results.appendChild(heading);
+  records.forEach(record => {
+    const card = document.createElement("article");
+    card.className = "memory-card";
+    const top = document.createElement("div");
+    top.className = "memory-card-top";
+    const id = document.createElement("span");
+    id.className = "memory-card-id";
+    id.textContent = "Memory #" + record.id;
+    const category = document.createElement("span");
+    category.className = "memory-card-category";
+    category.textContent = record.category;
+    category.title = "Memory category: " + record.category;
+    top.append(id, category);
+    const content = document.createElement("div");
+    content.className = "memory-card-content";
+    content.textContent = record.content;
+    card.append(top, content);
+    results.appendChild(card);
+  });
+  element.appendChild(results);
+  return true;
+}
+
 async function memoryAction(action) {
   const message = action === "show" ? "Show my saved memories" : "Forget all my saved memories";
   if (action === "clear" && !confirm("Delete all saved memories for this browser? This cannot be undone.")) return;
@@ -2249,7 +2313,7 @@ async function memoryAction(action) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Memory request failed.");
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("OMNIX returned an empty memory response.");
-    renderFormattedText(pending, data.reply);
+    renderMemoryResponse(pending, data.reply);
     renderSources(pending, data.sources, data.webSearchUnavailable);
     conversation.push({ role: "assistant", content: data.reply });
     statusLabel.textContent = "● AI ONLINE";
