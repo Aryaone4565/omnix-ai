@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>OMNIX AI</title>
 <style>
 * { box-sizing: border-box; }
@@ -1287,6 +1287,30 @@ html[data-om-theme="dark"] .connector-callout { color:#eceef0; }
  html[data-om-theme="system"] .ai-back { background:#2a2e33; color:#f1f2f3; border-color:#41464e; }
 }
 
+
+/* Mobile keyboard + reliable chat scrolling */
+@media (max-width:700px) {
+  html, body { height:100%; min-height:0; }
+  body { height:var(--omni-viewport-height,100dvh); min-height:0; overflow:hidden; }
+  .os-shell {
+    height:var(--omni-viewport-height,100dvh)!important;
+    min-height:0!important;
+    margin:0!important;
+    border-radius:0!important;
+    overflow:hidden!important;
+  }
+  .os-main { height:100%; min-height:0!important; }
+  #chat {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    scroll-padding-bottom:18px;
+  }
+  footer { flex:0 0 auto!important; position:relative!important; }
+  #composer { margin-bottom:0; }
+}
 </style>
 <style>
 
@@ -1497,7 +1521,38 @@ const input = document.getElementById("input");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 const send = document.getElementById("send");
+
 const statusLabel = document.getElementById("status");
+
+// Keep the composer above Android's on-screen keyboard when the visual viewport resizes.
+function syncOmnixViewport() {
+  const viewportHeight = window.visualViewport?.height || window.innerHeight;
+  document.documentElement.style.setProperty("--omni-viewport-height", viewportHeight + "px");
+}
+syncOmnixViewport();
+window.addEventListener("resize", syncOmnixViewport, { passive: true });
+window.visualViewport?.addEventListener("resize", syncOmnixViewport, { passive: true });
+window.visualViewport?.addEventListener("scroll", syncOmnixViewport, { passive: true });
+
+// Keep the newest reply visible while its formatted blocks and sources are added.
+let omnixScrollFrame = 0;
+function scrollOmnixChatToBottom() {
+  if (omnixScrollFrame) cancelAnimationFrame(omnixScrollFrame);
+  omnixScrollFrame = requestAnimationFrame(() => {
+    const chat = document.getElementById("chat");
+    if (chat && messages && messages.lastElementChild) {
+      chat.scrollTop = chat.scrollHeight;
+    }
+    omnixScrollFrame = 0;
+  });
+}
+const omnixChatMutationObserver = new MutationObserver(scrollOmnixChatToBottom);
+omnixChatMutationObserver.observe(messages, { childList: true, subtree: true, characterData: true });
+if ("ResizeObserver" in window) {
+  const omnixChatResizeObserver = new ResizeObserver(scrollOmnixChatToBottom);
+  omnixChatResizeObserver.observe(messages);
+}
+
 
 const conversation = [];
 const CHAT_HISTORY_PREFIX = "omnix_chat_history_v1:";
